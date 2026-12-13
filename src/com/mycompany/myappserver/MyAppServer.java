@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
@@ -53,8 +54,10 @@ public class MyAppServer {
 
     try {
 
-      logger.info("Starting MyAppServer");
-      serverBootstrap.bind(inetAddr, inetPort).sync().channel().closeFuture().sync();
+      ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
+      logger.info("Started MyAppServer");
+
+      channelFuture.channel().closeFuture().sync();
 
     } catch (Exception e) {
 
