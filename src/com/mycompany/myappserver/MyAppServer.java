@@ -55,7 +55,7 @@ public class MyAppServer {
     try {
 
       ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
-      logger.info("Started the server");
+      logger.warn("Started the server");
 
       channelFuture.channel().closeFuture().sync();
 
