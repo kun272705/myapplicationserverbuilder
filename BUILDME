@@ -8,7 +8,7 @@ if [[ -d src/ ]]; then
 
 	mkdir -p dst/lib/
 	
-	javac src/com/mycompany/myappserver/*.java -cp "dst/lib/*" -d dst/lib/
+	javac $(find src/com/mycompany/myappserver/ -type f -name '*.java') -cp "dst/lib/*" -d dst/lib/
 
 	if [[ "${MODE:-development}" == production ]]; then
 
