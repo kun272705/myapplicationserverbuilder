@@ -1,5 +1,8 @@
 package com.mycompany.myappserver;
 
+import java.nio.file.Paths;
+import java.nio.file.Path;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,10 +19,15 @@ public class MyAppServer {
 
   public static void main(String[] args) {
 
-    String appRoot = args[0];
+    Path appRoot = Paths.get(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
+
+    Router router = new MyRouter();
+    router.build(appRoot);
+
+    ChannelInitializer<?> channelInitializer = new MyChannelInitializer(router);
 
     EventLoopGroup eventLoopGroup = new MultiThreadIoEventLoopGroup(EpollIoHandler.newFactory());
 
@@ -40,8 +48,8 @@ public class MyAppServer {
     });
 
     ServerBootstrap serverBootstrap = new ServerBootstrap();
+    serverBootstrap.childHandler(channelInitializer);
     serverBootstrap.group(eventLoopGroup).channel(EpollServerSocketChannel.class);
-    serverBootstrap.childHandler(new MyChannelInitializer(appRoot));
 
     try {
 
