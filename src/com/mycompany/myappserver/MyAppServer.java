@@ -39,7 +39,7 @@ public class MyAppServer {
 
         if (!eventLoopGroup.isShuttingDown()) {
 
-          logger.warn("Gracefully shutting down MyAppServer");
+          logger.warn("Gracefully shutting down the server");
           eventLoopGroup.shutdownGracefully();
 
         }
@@ -55,7 +55,7 @@ public class MyAppServer {
     try {
 
       ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
-      logger.warn("Started MyAppServer");
+      logger.info("Started the server");
 
       channelFuture.channel().closeFuture().sync();
 
@@ -65,7 +65,7 @@ public class MyAppServer {
 
     }
 
-    logger.warn("Gracefully shutting down MyAppServer");
+    logger.warn("Gracefully shutting down the server");
     eventLoopGroup.shutdownGracefully();
 
   }
