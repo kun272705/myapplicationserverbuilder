@@ -51,7 +51,7 @@ public class MyChannelInitializer extends ChannelInitializer<SocketChannel> {
   }
 
   @Override
-  public void initChannel(SocketChannel socketChannel) throws Exception {
+  public void initChannel(SocketChannel socketChannel) {
 
     HttpServerCodec httpServerCodec = new HttpServerCodec();
 
