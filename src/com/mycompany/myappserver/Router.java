@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 public interface Router {
 
-  void build(Path appRoot);
+  void buildRouterTable();
 
 }
 

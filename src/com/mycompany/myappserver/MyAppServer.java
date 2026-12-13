@@ -24,8 +24,8 @@ public class MyAppServer {
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
-    Router router = new MyRouter();
-    router.build(appRoot);
+    Router router = new MyRouter(appRoot);
+    router.buildRouterTable();
 
     ChannelInitializer<?> channelInitializer = new MyChannelInitializer(router);
 

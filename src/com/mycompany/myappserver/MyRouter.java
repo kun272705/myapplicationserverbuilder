@@ -9,7 +9,15 @@ public class MyRouter implements Router {
 
   static Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
-  public void build(Path appRoot) {
+  Path appRoot;
+
+  public MyRouter(Path appRoot) {
+
+    appRoot = appRoot;
+
+  }
+
+  public void buildRouterTable() {
 
   }
 
