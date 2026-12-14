@@ -32,7 +32,7 @@ public class MyChannelInitializer extends ChannelInitializer<SocketChannel> {
 
           Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
 
-          Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(new MyChannelHandler(router));
+          Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(new MyStreamHandler(router));
 
           Http2ServerUpgradeCodec http2ServerUpgradeCodec = new Http2ServerUpgradeCodec(http2FrameCodec, http2MultiplexHandler);
 
