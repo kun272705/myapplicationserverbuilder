@@ -7,9 +7,9 @@ import org.slf4j.LoggerFactory;
 
 public class MyRouter implements Router {
 
-  static Logger logger = LoggerFactory.getLogger(MyRouter.class);
+  private static Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
-  Path appRoot;
+  private Path appRoot;
 
   public MyRouter(Path appRoot) {
 
