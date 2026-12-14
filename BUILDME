@@ -24,7 +24,7 @@ for src in src/com/mycompany/*/; do
 
 	printf "Building ${src}\n"
 
-	name="$(basename $src)"
+	name=$(basename "$src")
 
 	mkdir -p dst/lib/
 
