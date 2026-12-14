@@ -18,17 +18,23 @@ else
 
 fi
 
-printf "Building src/com/mycompany/myoriginserver/\n"
-
-mkdir -p dst/lib/
-
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
-javac src/com/mycompany/myoriginserver/*.java -cp "dst/lib/*" -d dst/lib/
+for src in src/com/mycompany/*/; do
 
-jar cf "dst/lib/myoriginserver-${version}.jar" -C dst/lib/ com/
+	printf "Building ${src}\n"
 
-rm -r dst/lib/com/
+	name="$(basename $src)"
+
+	mkdir -p dst/lib/
+
+	javac src/com/mycompany/${name}/*.java -cp "dst/lib/*" -d dst/lib/
+
+	jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
+
+	rm -r dst/lib/com/
+
+done
 
 printf "Done\n"
 
