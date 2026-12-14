@@ -2,33 +2,33 @@
 
 set -euo pipefail
 
-if [[ -d src/ ]]; then
+mkdir -p dst/cfg/
 
-	printf "Building src/\n"
+if [[ "${MODE:-development}" == production ]]; then
 
-	mkdir -p dst/lib/
-	
-	javac $(find src/com/mycompany/myoriginserver/ -type f -name '*.java') -cp "dst/lib/*" -d dst/lib/
+	printf "Building src/logback.production.xml\n"
 
-	if [[ "${MODE:-development}" == production ]]; then
+	cp src/logback.production.xml dst/cfg/logback.xml
 
-		cp src/logback.production.xml dst/lib/logback.xml
+else
 
-	else
+	printf "Building src/logback.development.xml\n"
 
-		cp src/logback.development.xml dst/lib/logback.xml
-
-	fi
-
-	version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
-
-	jar cf "dst/lib/myoriginserver-${version}.jar" -C dst/lib/ com/ -C dst/lib/ logback.xml
-
-	rm -r dst/lib/com/
-
-	rm dst/lib/logback.xml
+	cp src/logback.development.xml dst/cfg/logback.xml
 
 fi
+
+printf "Building src/com/mycompany/myoriginserver/\n"
+
+mkdir -p dst/lib/
+
+version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
+
+javac src/com/mycompany/myoriginserver/*.java -cp "dst/lib/*" -d dst/lib/
+
+jar cf "dst/lib/myoriginserver-${version}.jar" -C dst/lib/ com/
+
+rm -r dst/lib/com/
 
 printf "Done\n"
 
