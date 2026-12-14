@@ -18,9 +18,9 @@ import io.netty.util.AsciiString;
 
 public class MyChannelInitializer extends ChannelInitializer<SocketChannel> {
 
-  static Logger logger = LoggerFactory.getLogger(MyChannelInitializer.class);
+  private static Logger logger = LoggerFactory.getLogger(MyChannelInitializer.class);
 
-  UpgradeCodecFactory upgradeCodecFactory;
+  private UpgradeCodecFactory upgradeCodecFactory;
 
   public MyChannelInitializer(Router router) {
 
