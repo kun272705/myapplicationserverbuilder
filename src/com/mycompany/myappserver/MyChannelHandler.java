@@ -7,9 +7,9 @@ import io.netty.channel.ChannelDuplexHandler;
 
 public class MyChannelHandler extends ChannelDuplexHandler {
 
-  static Logger logger = LoggerFactory.getLogger(MyChannelHandler.class);
+  private static Logger logger = LoggerFactory.getLogger(MyChannelHandler.class);
 
-  Router router;
+  private Router router;
 
   public MyChannelHandler(Router router) {
 
