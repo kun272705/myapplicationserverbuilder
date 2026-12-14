@@ -16,7 +16,7 @@ import io.netty.channel.MultiThreadIoEventLoopGroup;
 
 public class MyAppServer {
 
-  static Logger logger = LoggerFactory.getLogger(MyAppServer.class);
+  private static Logger logger = LoggerFactory.getLogger(MyAppServer.class);
 
   public static void main(String[] args) {
 
