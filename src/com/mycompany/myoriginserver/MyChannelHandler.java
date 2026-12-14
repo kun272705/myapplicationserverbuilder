@@ -9,11 +9,7 @@ public class MyChannelHandler extends ChannelDuplexHandler {
 
   private static Logger logger = LoggerFactory.getLogger(MyChannelHandler.class);
 
-  private Router router;
-
-  public MyChannelHandler(Router router) {
-
-    router = router;
+  public MyChannelHandler() {
 
   }
 

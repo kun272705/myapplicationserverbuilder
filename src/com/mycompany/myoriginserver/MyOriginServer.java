@@ -30,9 +30,6 @@ public class MyOriginServer {
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
-    Router router = new MyRouter(appRoot);
-    router.buildRouterTable();
-
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
       @Override
@@ -40,7 +37,8 @@ public class MyOriginServer {
 
         Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
 
-        ChannelHandler channelHandler = new MyChannelHandler(router);
+        ChannelHandler channelHandler = new MyChannelHandler();
+
         Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(channelHandler);
 
         socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
@@ -70,7 +68,9 @@ public class MyOriginServer {
     Runtime.getRuntime().addShutdownHook(shutdownHook);
 
     ServerBootstrap serverBootstrap = new ServerBootstrap();
+
     serverBootstrap.childHandler(channelInitializer);
+
     serverBootstrap.group(eventLoopGroup).channel(EpollServerSocketChannel.class);
 
     try {
