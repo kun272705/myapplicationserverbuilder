@@ -40,7 +40,8 @@ public class MyOriginServer {
 
         Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
 
-        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(new MyDispatcher(router));
+        ChannelHandler dispatcher = new MyDispatcher(router);
+        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
 
         socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
 
