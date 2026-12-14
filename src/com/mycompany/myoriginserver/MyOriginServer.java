@@ -25,7 +25,7 @@ public class MyOriginServer {
 
   public static void main(String[] args) {
 
-    Path appRoot = Paths.get(args[0]);
+    Path srvRoot = Paths.get(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
