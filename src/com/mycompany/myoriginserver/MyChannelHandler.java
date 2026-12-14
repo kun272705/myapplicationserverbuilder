@@ -5,13 +5,13 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.channel.ChannelDuplexHandler;
 
-public class MyDispatcher extends ChannelDuplexHandler implements Dispatcher {
+public class MyChannelHandler extends ChannelDuplexHandler {
 
-  private static Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
+  private static Logger logger = LoggerFactory.getLogger(MyChannelHandler.class);
 
   private Router router;
 
-  public MyDispatcher(Router router) {
+  public MyChannelHandler(Router router) {
 
     router = router;
 
