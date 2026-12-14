@@ -1,22 +1,27 @@
-package com.mycompany.myappserver;
+package com.mycompany.myoriginserver;
 
-import java.nio.file.Paths;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.handler.codec.http2.Http2FrameCodec;
+import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
+import io.netty.handler.codec.http2.Http2MultiplexHandler;
 
-public class MyAppServer {
+public class MyOriginServer {
 
-  private static Logger logger = LoggerFactory.getLogger(MyAppServer.class);
+  private static Logger logger = LoggerFactory.getLogger(MyOriginServer.class);
 
   public static void main(String[] args) {
 
@@ -28,11 +33,24 @@ public class MyAppServer {
     Router router = new MyRouter(appRoot);
     router.buildRouterTable();
 
-    ChannelInitializer<?> channelInitializer = new MyChannelInitializer(router);
+    ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
+
+      @Override
+      public void initChannel(SocketChannel socketChannel) {
+
+        Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
+
+        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(new MyDispatcher(router));
+
+        socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
+
+      }
+
+    };
 
     EventLoopGroup eventLoopGroup = new MultiThreadIoEventLoopGroup(EpollIoHandler.newFactory());
 
-    Runtime.getRuntime().addShutdownHook(new Thread() {
+    Thread shutdownHook = new Thread() {
 
       @Override
       public void run() {
@@ -46,7 +64,9 @@ public class MyAppServer {
 
       }
 
-    });
+    };
+
+    Runtime.getRuntime().addShutdownHook(shutdownHook);
 
     ServerBootstrap serverBootstrap = new ServerBootstrap();
     serverBootstrap.childHandler(channelInitializer);

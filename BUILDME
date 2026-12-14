@@ -8,7 +8,7 @@ if [[ -d src/ ]]; then
 
 	mkdir -p dst/lib/
 	
-	javac $(find src/com/mycompany/myappserver/ -type f -name '*.java') -cp "dst/lib/*" -d dst/lib/
+	javac $(find src/com/mycompany/myoriginserver/ -type f -name '*.java') -cp "dst/lib/*" -d dst/lib/
 
 	if [[ "${MODE:-development}" == production ]]; then
 
@@ -22,7 +22,7 @@ if [[ -d src/ ]]; then
 
 	version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
-	jar cf "dst/lib/myappserver-${version}.jar" -C dst/lib/ com/ -C dst/lib/ logback.xml
+	jar cf "dst/lib/myoriginserver-${version}.jar" -C dst/lib/ com/ -C dst/lib/ logback.xml
 
 	rm -r dst/lib/com/
 
