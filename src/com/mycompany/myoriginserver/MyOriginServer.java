@@ -24,12 +24,12 @@ public class MyOriginServer {
 
   public static void main(String[] args) {
 
-    Path wwwRoot = Paths.get(args[0]);
+    Path pubDir = Paths.get(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
-    Router router = new MyRouter(wwwRoot);
+    Router router = new MyRouter(pubDir);
     router.buildRouterTable();
 
     Dispatcher dispatcher = new MyDispatcher(router);

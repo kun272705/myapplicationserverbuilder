@@ -11,7 +11,7 @@ public class MyRouter implements Router {
 
   private static Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
-  public MyRouter(Path wwwRoot) {
+  public MyRouter(Path pubDir) {
 
   }
 
