@@ -24,11 +24,11 @@ for src in src/com/mycompany/*/; do
 
 	printf "Building ${src}\n"
 
-	name=$(basename "$src")
-
 	mkdir -p dst/lib/
 
-	javac src/com/mycompany/${name}/*.java -cp "dst/lib/*" -d dst/lib/
+	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/
+
+	name=$(basename "$src")
 
 	jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
 
