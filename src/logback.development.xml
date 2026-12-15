@@ -4,7 +4,7 @@
 
     <encoder>
 
-      <pattern>%d %level [%thread] %logger - %message%n</pattern>
+      <pattern>%d{HH:mm:ss.SSS} [%thread] %level %logger -- %message%n</pattern>
 
     </encoder>
 
