@@ -20,15 +20,5 @@ public class MyDispatcher extends Dispatcher {
 
   }
 
-  @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) {
-
-  }
-
-  @Override
-  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-
-  }
-
 }
 
