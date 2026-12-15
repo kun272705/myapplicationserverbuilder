@@ -33,14 +33,14 @@ public class MyOriginServer {
     Router router = new MyRouter(wwwRoot);
     router.buildRouterTable();
 
+    Dispatcher dispatcher = new MyDispatcher(router);
+
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
       @Override
       public void initChannel(SocketChannel socketChannel) {
 
         Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
-
-        Dispatcher dispatcher = new MyDispatcher(router);
 
         Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
 
