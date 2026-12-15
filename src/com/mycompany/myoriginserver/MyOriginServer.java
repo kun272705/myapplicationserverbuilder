@@ -25,10 +25,13 @@ public class MyOriginServer {
 
   public static void main(String[] args) {
 
-    Path srvRoot = Paths.get(args[0]);
+    Path wwwRoot = Paths.get(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
+
+    Router router = new MyRouter(wwwRoot);
+    router.buildRouterTable();
 
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
@@ -37,9 +40,9 @@ public class MyOriginServer {
 
         Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
 
-        ChannelHandler channelHandler = new MyChannelHandler();
+        Dispatcher dispatcher = new MyDispatcher(router);
 
-        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(channelHandler);
+        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
 
         socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
 
