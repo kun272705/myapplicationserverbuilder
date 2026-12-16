@@ -66,6 +66,8 @@ public class MyDispatcher extends Dispatcher {
 
     }
 
+    ctx.fireChannelRead(msg);
+
   }
 
 }
