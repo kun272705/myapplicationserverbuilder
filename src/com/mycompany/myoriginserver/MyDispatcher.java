@@ -35,11 +35,9 @@ public class MyDispatcher extends Dispatcher {
 
       throw new Exception("404");
 
-    } else {
-
-      ctx.pipeline().addLast(channelHandler);
-
     }
+
+    ctx.pipeline().addLast(channelHandler);
 
   }
 
