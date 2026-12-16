@@ -22,7 +22,7 @@ public class MyDispatcher extends Dispatcher {
 
   private Router router;
 
-  private ChannelHandler badRequestHandler = new MyErrorHandler(400);
+  private ChannelHandler forbiddenHandler = new MyErrorHandler(403);
   private ChannelHandler notFoundHandler = new MyErrorHandler(404);
   private ChannelHandler internalServerErrorHandler = new MyErrorHandler(500);
 
@@ -39,7 +39,7 @@ public class MyDispatcher extends Dispatcher {
 
     switch(cause.getMessage()) {
 
-      case "400": errorHandler = badRequestHandler; break;
+      case "403": errorHandler = forbiddenHandler; break;
       case "404": errorHandler = notFoundHandler; break;
       default: errorHandler = internalServerErrorHandler;
 
@@ -78,7 +78,7 @@ public class MyDispatcher extends Dispatcher {
 
       if (path == null || path.length() == 0 || path.charAt(0) != '/') {
 
-        throw new Exception("400");
+        throw new Exception("403");
 
       }
 
