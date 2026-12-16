@@ -41,11 +41,16 @@ public class MyRouter implements Router {
         if (attrs.isRegularFile()) {
 
           Path path2 = pubDir.relativize(path);
+
           Path path3 = Paths.get("/").resolve(path2);
 
           ChannelHandler channelHandler = loadChannelHandler(path);
 
-          routerTable.put(path3, channelHandler);
+          if (channelHandler != null) {
+
+            routerTable.put(path3, channelHandler);
+
+          }
 
         }
 
@@ -54,7 +59,9 @@ public class MyRouter implements Router {
       }
 
       @Override
-      public FileVisitResult visitFileFailed(Path path, IOException exc) {
+      public FileVisitResult visitFileFailed(Path path, IOException e) {
+
+        logger.warn(e.getMessage(), e);
 
         return FileVisitResult.CONTINUE;
 
