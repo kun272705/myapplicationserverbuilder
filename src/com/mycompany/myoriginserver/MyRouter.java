@@ -61,7 +61,7 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFileFailed(Path path, IOException e) {
 
-        logger.warn(e.getMessage(), e);
+        logger.warn(e.toString(), e);
 
         return FileVisitResult.CONTINUE;
 
@@ -75,7 +75,7 @@ public class MyRouter implements Router {
 
     } catch (Exception e) {
 
-      logger.warn(e.getMessage(), e);
+      logger.warn(e.toString(), e);
 
     }
 
