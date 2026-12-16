@@ -13,6 +13,8 @@ import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
+import com.mycompany.myerrorhandler.MyErrorHandler;
+
 @Sharable
 public class MyDispatcher extends Dispatcher {
 
@@ -20,9 +22,31 @@ public class MyDispatcher extends Dispatcher {
 
   private Router router;
 
+  private ChannelHandler badRequestHandler = new MyErrorHandler(400);
+  private ChannelHandler notFoundHandler = new MyErrorHandler(404);
+  private ChannelHandler internalServerErrorHandler = new MyErrorHandler(500);
+
   public MyDispatcher(Router router) {
 
     this.router = router;
+
+  }
+
+  @Override
+  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+
+    ChannelHandler errorHandler;
+
+    switch(cause.getMessage()) {
+
+      case "400": errorHandler = badRequestHandler; break;
+      case "404": errorHandler = notFoundHandler; break;
+      default: errorHandler = internalServerErrorHandler;
+
+    }
+
+    ctx.pipeline().addLast(errorHandler);
+    ctx.fireExceptionCaught(cause);
 
   }
 

@@ -20,11 +20,11 @@ fi
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
-for src in src/com/mycompany/*/; do
+for name in myfilehandler myerrorhandler myoriginserver; do
+
+	src="src/com/mycompany/${name}/"
 
 	printf "Building ${src}\n"
-
-	name=$(basename "$src")
 
 	mkdir -p dst/lib/
 
