@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
@@ -29,6 +30,8 @@ public class MyOriginServer {
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
+    ChannelHandler exceptionHandler = new MyExceptionHandler();
+
     Router router = new MyRouter(pubDir);
     router.buildRouterTable();
 
@@ -43,7 +46,7 @@ public class MyOriginServer {
 
         Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
 
-        socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
+        socketChannel.pipeline().addLast(http2FrameCodec, exceptionHandler, http2MultiplexHandler);
 
       }
 
