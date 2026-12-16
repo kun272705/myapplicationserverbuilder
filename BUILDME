@@ -24,7 +24,7 @@ names=(myfilehandler myerrorhandler myoriginserver)
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
-for name in $names; do
+for name in ${names[@]}; do
 
 	src="src/com/mycompany/${name}/"
 
@@ -34,7 +34,7 @@ for name in $names; do
 
 	rm -f dst/lib/"$name"-*.jar
 
-	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/
+	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
 
 	jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
 

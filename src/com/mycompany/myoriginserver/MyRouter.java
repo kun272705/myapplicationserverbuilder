@@ -1,6 +1,8 @@
 package com.mycompany.myoriginserver;
 
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.Files;
 import java.nio.file.FileVisitor;
@@ -44,11 +46,17 @@ public class MyRouter implements Router {
 
           Path path3 = Paths.get("/").resolve(path2);
 
-          ChannelHandler channelHandler = newHandlerInstance(path);
+          try {
 
-          if (channelHandler != null) {
+            ChannelHandler channelHandler = newHandlerInstance(path);
 
             routerTable.put(path3, channelHandler);
+
+            logger.info("Successfully loaded {}", path);
+
+          } catch (Exception e) {
+
+            logger.warn("Failed to load {}", path, e);
 
           }
 
@@ -81,9 +89,27 @@ public class MyRouter implements Router {
 
   }
 
-  public ChannelHandler newHandlerInstance(Path path) {
+  public ChannelHandler newHandlerInstance(Path path) throws Exception {
 
-    return null;
+    ChannelHandler channelHandler;
+
+    if (path.toString().endsWith(".jar")) {
+
+      URL[] urls = { path.toUri().toURL() };
+
+      ClassLoader loader = URLClassLoader.newInstance(urls);
+
+      Class<?> clazz = loader.loadClass("MyChannelHandler");
+
+      channelHandler = (ChannelHandler) clazz.getConstructor().newInstance();
+
+    } else {
+
+      channelHandler = new MyFileHandler(path);
+
+    }
+
+    return channelHandler;
 
   }
 

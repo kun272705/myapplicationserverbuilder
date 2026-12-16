@@ -8,7 +8,7 @@ public interface Router {
 
   void buildRouterTable();
 
-  ChannelHandler newHandlerInstance(Path path);
+  ChannelHandler newHandlerInstance(Path path) throws Exception;
 
   ChannelHandler route(Path path);
 
