@@ -18,11 +18,16 @@ import io.netty.handler.codec.http2.Http2FrameCodec;
 import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
 import io.netty.handler.codec.http2.Http2MultiplexHandler;
 
-public class MyServer {
+public class MyOriginServer {
 
-  private static Logger logger = LoggerFactory.getLogger(MyServer.class);
+  public static void main(String[] args) {
 
-  public MyServer(Path pubDir, String inetAddr, int inetPort) {
+    Logger logger = LoggerFactory.getLogger(MyOriginServer.class);
+
+    Path pubDir = Paths.get(args[0]);
+
+    String inetAddr = args[1];
+    int inetPort = Integer.parseInt(args[2]);
 
     Router router = new MyRouter(pubDir);
     router.buildRouterTable();
@@ -85,16 +90,6 @@ public class MyServer {
 
     logger.info("Gracefully shutting down the server");
     eventLoopGroup.shutdownGracefully();
-
-  }
-
-  public static void main(String[] args) {
-
-    Path pubDir = Paths.get(args[0]);
-    String inetAddr = args[1];
-    int inetPort = Integer.parseInt(args[2]);
-
-    new MyServer(pubDir, inetAddr, inetPort);
 
   }
 
