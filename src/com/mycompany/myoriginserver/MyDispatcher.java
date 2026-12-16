@@ -52,15 +52,15 @@ public class MyDispatcher extends Dispatcher {
 
       Http2Headers http2Headers = http2HeadersFrame.headers();
 
-      String path = http2Headers.path().toString();
+      CharSequence path = http2Headers.path();
 
-      if (path == null || path.isEmpty() || path.charAt(0) != '/') {
+      if (path == null || path.length() == 0 || path.charAt(0) != '/') {
 
         throw new Exception("400");
 
       }
 
-      String path2 = URLDecoder.decode(path, "UTF-8");
+      String path2 = URLDecoder.decode(path.toString(), "UTF-8");
 
       Path path3 = Paths.get(path2);
 
