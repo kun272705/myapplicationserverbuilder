@@ -18,9 +18,11 @@ else
 
 fi
 
+names=(myfilehandler myerrorhandler myoriginserver)
+
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
-for name in myfilehandler myerrorhandler myoriginserver; do
+for name in $names; do
 
 	src="src/com/mycompany/${name}/"
 
