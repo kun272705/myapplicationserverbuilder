@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
-import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
@@ -34,7 +33,7 @@ public class MyDispatcher extends Dispatcher {
 
     if (channelHandler == null) {
 
-      throw new Exception(HttpResponseStatus.NOT_FOUND.toString());
+      throw new Exception("404");
 
     } else {
 
@@ -57,7 +56,7 @@ public class MyDispatcher extends Dispatcher {
 
       if (path == null || path.isEmpty() || path.charAt(0) != '/') {
 
-        throw new Exception(HttpResponseStatus.BAD_REQUEST.toString());
+        throw new Exception("400");
 
       }
 
