@@ -50,11 +50,11 @@ public class MyRouter implements Router {
 
             routerTable.put(path3, channelHandler);
 
-            logger.info("Successfully loaded {}", path);
+            logger.info("Loaded {}", path);
 
           } catch (Exception e) {
 
-            logger.warn("Failed to load {}", path, e);
+            logger.warn("Unable to load {}", path, e);
 
           }
 
