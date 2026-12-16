@@ -8,6 +8,8 @@ public interface Router {
 
   void buildRouterTable();
 
+  ChannelHandler newHandlerInstance(Path path);
+
   ChannelHandler route(Path path);
 
 }

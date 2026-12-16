@@ -44,7 +44,7 @@ public class MyRouter implements Router {
 
           Path path3 = Paths.get("/").resolve(path2);
 
-          ChannelHandler channelHandler = loadChannelHandler(path);
+          ChannelHandler channelHandler = newHandlerInstance(path);
 
           if (channelHandler != null) {
 
@@ -81,7 +81,7 @@ public class MyRouter implements Router {
 
   }
 
-  public ChannelHandler loadChannelHandler(Path path) {
+  public ChannelHandler newHandlerInstance(Path path) {
 
     return null;
 
