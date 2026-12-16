@@ -20,7 +20,7 @@ import io.netty.handler.codec.http2.Http2MultiplexHandler;
 
 public class MyOriginServer {
 
-  public static void main(String[] args) {
+  public static void main(String[] args) throws Exception {
 
     Logger logger = LoggerFactory.getLogger(MyOriginServer.class);
 
@@ -70,23 +70,13 @@ public class MyOriginServer {
     Runtime.getRuntime().addShutdownHook(shutdownHook);
 
     ServerBootstrap serverBootstrap = new ServerBootstrap();
-
     serverBootstrap.childHandler(channelInitializer);
-
     serverBootstrap.group(eventLoopGroup).channel(EpollServerSocketChannel.class);
 
-    try {
+    ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
+    logger.info("Started the server");
 
-      ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
-      logger.info("Started the server");
-
-      channelFuture.channel().closeFuture().sync();
-
-    } catch (Exception e) {
-
-      logger.error(e.getMessage(), e);
-
-    }
+    channelFuture.channel().closeFuture().sync();
 
     logger.info("Gracefully shutting down the server");
     eventLoopGroup.shutdownGracefully();

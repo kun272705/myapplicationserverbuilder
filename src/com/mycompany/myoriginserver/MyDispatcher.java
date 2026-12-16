@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
@@ -31,7 +32,11 @@ public class MyDispatcher extends Dispatcher {
 
     ChannelHandler channelHandler = router.route(path);
 
-    if (channelHandler != null) {
+    if (channelHandler == null) {
+
+      throw new Exception(HttpResponseStatus.NOT_FOUND.toString());
+
+    } else {
 
       ctx.pipeline().addLast(channelHandler);
 
@@ -46,19 +51,23 @@ public class MyDispatcher extends Dispatcher {
 
       Http2HeadersFrame http2HeadersFrame = (Http2HeadersFrame) msg;
 
-      Http2Headers headers = http2HeadersFrame.headers();
+      Http2Headers http2Headers = http2HeadersFrame.headers();
 
-      CharSequence path = headers.path();
+      String path = http2Headers.path().toString();
 
-      String path2 = path.toString();
-      String path3 = URLDecoder.decode(path2, "UTF-8");
-      Path path4 = Paths.get(path3);
+      if (path == null || path.isEmpty() || path.charAt(0) != '/') {
 
-      dispatch(ctx, path4);
+        throw new Exception(HttpResponseStatus.BAD_REQUEST.toString());
+
+      }
+
+      String path2 = URLDecoder.decode(path, "UTF-8");
+
+      Path path3 = Paths.get(path2);
+
+      dispatch(ctx, path3);
 
     }
-
-    super.channelRead(ctx, msg);
 
   }
 
