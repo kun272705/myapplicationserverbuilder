@@ -26,6 +26,8 @@ for name in myfilehandler myerrorhandler myoriginserver; do
 
 	printf "Building ${src}\n"
 
+	rm -rf dst/lib/"$name"-*.jar
+
 	mkdir -p dst/lib/
 
 	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/

@@ -51,21 +51,6 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void dispatch(ChannelHandlerContext ctx, Path path) throws Exception {
-
-    ChannelHandler channelHandler = router.route(path);
-
-    if (channelHandler == null) {
-
-      throw new Exception("404");
-
-    }
-
-    ctx.pipeline().addLast(channelHandler);
-
-  }
-
-  @Override
   public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
 
     if (msg instanceof Http2HeadersFrame) {
@@ -91,6 +76,21 @@ public class MyDispatcher extends Dispatcher {
     }
 
     ctx.fireChannelRead(msg);
+
+  }
+
+  @Override
+  public void dispatch(ChannelHandlerContext ctx, Path path) throws Exception {
+
+    ChannelHandler channelHandler = router.route(path);
+
+    if (channelHandler == null) {
+
+      throw new Exception("404");
+
+    }
+
+    ctx.pipeline().addLast(channelHandler);
 
   }
 

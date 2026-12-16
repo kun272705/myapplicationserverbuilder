@@ -1,6 +1,14 @@
 package com.mycompany.myoriginserver;
 
+import java.io.IOException;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.Files;
+import java.nio.file.FileVisitor;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.SimpleFileVisitor;
+import java.util.HashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +23,8 @@ public class MyRouter implements Router {
 
   private Path pubDir;
 
+  private HashMap<Path, ChannelHandler> routerTable = new HashMap<Path, ChannelHandler>();
+
   public MyRouter(Path pubDir) {
 
     this.pubDir = pubDir;
@@ -22,6 +32,51 @@ public class MyRouter implements Router {
   }
 
   public void buildRouterTable() {
+
+    FileVisitor<Path> fileVisitor = new SimpleFileVisitor<Path>() {
+
+      @Override
+      public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
+
+        if (attrs.isRegularFile()) {
+
+          Path path2 = pubDir.relativize(path);
+          Path path3 = Paths.get("/").resolve(path2);
+
+          ChannelHandler channelHandler = loadChannelHandler(path);
+
+          routerTable.put(path3, channelHandler);
+
+        }
+
+        return FileVisitResult.CONTINUE;
+
+      }
+
+      @Override
+      public FileVisitResult visitFileFailed(Path path, IOException exc) {
+
+        return FileVisitResult.CONTINUE;
+
+      }
+
+    };
+
+    try {
+
+      Files.walkFileTree(pubDir, fileVisitor);
+
+    } catch (Exception e) {
+
+      logger.warn(e.getMessage(), e);
+
+    }
+
+  }
+
+  public ChannelHandler loadChannelHandler(Path path) {
+
+    return null;
 
   }
 
