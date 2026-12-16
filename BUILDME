@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+rm -rf dst/cfg/
+
 mkdir -p dst/cfg/
 
 if [[ "${MODE:-development}" == production ]]; then
@@ -28,9 +30,9 @@ for name in $names; do
 
 	printf "Building ${src}\n"
 
-	rm -f dst/lib/"$name"-*.jar
+	rm -rf dst/lib/com/
 
-	mkdir -p dst/lib/
+	rm -f dst/lib/"$name"-*.jar
 
 	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/
 
