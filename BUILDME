@@ -20,7 +20,7 @@ else
 
 fi
 
-names=(myfilehandler myerrorhandler myoriginserver)
+names=(myoriginserver)
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
