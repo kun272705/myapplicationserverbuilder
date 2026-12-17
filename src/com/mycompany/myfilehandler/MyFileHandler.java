@@ -1,6 +1,9 @@
 package com.mycompany.myfilehandler;
 
+import java.net.URLConnection;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,7 +17,16 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
   private static Logger logger = LoggerFactory.getLogger(MyFileHandler.class);
 
-  public MyFileHandler(Path path) {
+  public MyFileHandler(Path path) throws Exception {
+
+    String ContentType = URLConnection.guessContentTypeFromName(path.toString());
+
+    byte[] bytes = Files.readAllBytes(path);
+
+    long ContentLength = bytes.length;
+
+    MessageDigest md = MessageDigest.getInstance("SHA-256");
+    byte[] hashCode = md.digest(bytes);
 
   }
 

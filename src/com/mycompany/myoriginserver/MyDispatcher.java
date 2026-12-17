@@ -55,11 +55,11 @@ public class MyDispatcher extends Dispatcher {
 
     if (msg instanceof Http2HeadersFrame) {
 
-      Http2HeadersFrame http2HeadersFrame = (Http2HeadersFrame) msg;
+      Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
 
-      Http2Headers http2Headers = http2HeadersFrame.headers();
+      Http2Headers headers = headersFrame.headers();
 
-      CharSequence path = http2Headers.path();
+      CharSequence path = headers.path();
 
       if (path == null || path.length() == 0 || path.charAt(0) != '/') {
 
