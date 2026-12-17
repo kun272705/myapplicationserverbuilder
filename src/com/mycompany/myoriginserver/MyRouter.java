@@ -50,11 +50,11 @@ public class MyRouter implements Router {
 
             routerTable.put(path3, channelHandler);
 
-            logger.debug("Loaded {} as {}", path3, channelHandler);
+            logger.debug("Loaded the handler {} {}", path3, channelHandler);
 
           } catch (Exception e) {
 
-            logger.warn("Missed {}", path, e);
+            logger.warn("Failed to load the handler {} {}", path3, e);
 
           }
 
@@ -67,7 +67,7 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFileFailed(Path path, IOException e) {
 
-        logger.warn(e.toString(), e);
+        logger.warn("Failed to visit the file {} {}", path, e);
 
         return FileVisitResult.CONTINUE;
 
@@ -81,7 +81,7 @@ public class MyRouter implements Router {
 
     } catch (Exception e) {
 
-      logger.warn(e.toString(), e);
+      logger.warn("Failed to walk the tree {}", e);
 
     }
 
@@ -143,7 +143,7 @@ public class MyRouter implements Router {
 
     }
 
-    logger.debug("Picked {} for {}", channelHandler, path);
+    logger.debug("Hitted the handler {} {}", path, channelHandler);
 
     return channelHandler;
 

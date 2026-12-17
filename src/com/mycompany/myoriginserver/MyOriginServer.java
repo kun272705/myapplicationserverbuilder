@@ -82,7 +82,7 @@ public class MyOriginServer {
 
     } catch (Exception e) {
 
-      logger.error(e.toString(), e);
+      logger.error("Failed to start the server", e);
 
     }
 
