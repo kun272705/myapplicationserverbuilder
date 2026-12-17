@@ -20,17 +20,9 @@ public class MyRouter implements Router {
 
   private static Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
-  private Path pubDir;
-
   private HashMap<Path, ChannelHandler> routerTable = new HashMap<Path, ChannelHandler>();
 
-  public MyRouter(Path pubDir) {
-
-    this.pubDir = pubDir;
-
-  }
-
-  public void buildRouterTable() {
+  public void buildRouterTable(Path pubDir) {
 
     FileVisitor<Path> fileVisitor = new SimpleFileVisitor<Path>() {
 

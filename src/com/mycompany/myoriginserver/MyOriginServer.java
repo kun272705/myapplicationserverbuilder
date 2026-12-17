@@ -28,8 +28,8 @@ public class MyOriginServer {
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
-    Router router = new MyRouter(pubDir);
-    router.buildRouterTable();
+    Router router = new MyRouter();
+    router.buildRouterTable(pubDir);
 
     Dispatcher dispatcher = new MyDispatcher(router);
 
