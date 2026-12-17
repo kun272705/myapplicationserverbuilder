@@ -47,7 +47,7 @@ public class MyRouter implements Router {
 
           } catch (Exception e) {
 
-            logger.warn("Failed to load the handler {}", path3, e);
+            logger.warn("Unable to load the handler {}", path3, e);
 
           }
 
@@ -60,7 +60,7 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFileFailed(Path path, IOException e) {
 
-        logger.warn("Failed to visit the file {}", path, e);
+        logger.warn("Unable to visit the file {}", path, e);
 
         return FileVisitResult.CONTINUE;
 
@@ -74,7 +74,7 @@ public class MyRouter implements Router {
 
     } catch (Exception e) {
 
-      logger.warn("Failed to walk the tree", e);
+      logger.warn("Unable to walk the tree", e);
 
     }
 
