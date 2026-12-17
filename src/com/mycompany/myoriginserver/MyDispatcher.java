@@ -2,7 +2,6 @@ package com.mycompany.myoriginserver;
 
 import java.net.URLDecoder;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,6 +43,7 @@ public class MyDispatcher extends Dispatcher {
     }
 
     ctx.pipeline().addLast(errorHandler);
+
     ctx.fireExceptionCaught(cause);
 
   }
@@ -67,9 +67,7 @@ public class MyDispatcher extends Dispatcher {
 
       String path2 = URLDecoder.decode(path.toString(), "UTF-8");
 
-      Path path3 = Paths.get(path2);
-
-      dispatch(ctx, path3);
+      dispatch(ctx, path2);
 
     }
 
@@ -78,7 +76,7 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void dispatch(ChannelHandlerContext ctx, Path path) throws Exception {
+  public void dispatch(ChannelHandlerContext ctx, String path) throws Exception {
 
     ChannelHandler channelHandler = router.route(path);
 

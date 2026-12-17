@@ -50,11 +50,11 @@ public class MyRouter implements Router {
 
             routerTable.put(path3, channelHandler);
 
-            logger.info("Loaded {}", path);
+            logger.debug("Loaded {} as {}", path3, channelHandler);
 
           } catch (Exception e) {
 
-            logger.warn("Unable to load {}", path, e);
+            logger.warn("Missed {}", path, e);
 
           }
 
@@ -111,9 +111,41 @@ public class MyRouter implements Router {
 
   }
 
-  public ChannelHandler route(Path path) {
+  public ChannelHandler route(String path) {
 
-    return null;
+    ChannelHandler channelHandler = null;
+
+    if (!path.endsWith(".jar")) {
+
+      Path path2 = Paths.get(path);
+
+      Path path3 = path2.normalize();
+
+      boolean isFound = false;
+
+      if (path.endsWith("/")) {
+
+        isFound = 
+          (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
+          (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null
+        ;
+
+      } else {
+
+        isFound =
+          (channelHandler = routerTable.get(path3)) != null ||
+          (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
+          (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null ||
+          (channelHandler = routerTable.get(path3.resolveSibling("default.jar"))) != null
+        ;
+
+      }
+
+    }
+
+    logger.debug("Picked {} for {}", channelHandler, path);
+
+    return channelHandler;
 
   }
 

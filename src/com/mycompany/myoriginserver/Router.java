@@ -10,7 +10,7 @@ public interface Router {
 
   ChannelHandler newHandlerInstance(Path path) throws Exception;
 
-  ChannelHandler route(Path path);
+  ChannelHandler route(String path);
 
 }
 
