@@ -1,4 +1,4 @@
-package com.mycompany.myoriginserver;
+package com.mycompany.myfilehandler;
 
 import java.nio.file.Path;
 
