@@ -1,7 +1,6 @@
 package com.mycompany.myoriginserver;
 
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +23,7 @@ public class MyOriginServer {
 
     Logger logger = LoggerFactory.getLogger(MyOriginServer.class);
 
-    Path pubDir = Paths.get(args[0]);
+    Path pubDir = Path.of(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);

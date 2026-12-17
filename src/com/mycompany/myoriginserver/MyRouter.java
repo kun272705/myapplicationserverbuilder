@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.FileVisitor;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.SimpleFileVisitor;
 import java.util.HashMap;
 
@@ -42,7 +41,7 @@ public class MyRouter implements Router {
 
           Path path2 = pubDir.relativize(path);
 
-          Path path3 = Paths.get("/").resolve(path2);
+          Path path3 = Path.of("/").resolve(path2);
 
           try {
 
@@ -117,7 +116,7 @@ public class MyRouter implements Router {
 
     if (!path.endsWith(".jar")) {
 
-      Path path2 = Paths.get(path);
+      Path path2 = Path.of(path);
 
       Path path3 = path2.normalize();
 
@@ -134,6 +133,7 @@ public class MyRouter implements Router {
 
         isFound =
           (channelHandler = routerTable.get(path3)) != null ||
+          (channelHandler = routerTable.get(Path.of(path3.toString().replaceFirst("\\.[^\\.]+$", "") + ".jar"))) != null ||
           (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
           (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null ||
           (channelHandler = routerTable.get(path3.resolveSibling("default.jar"))) != null
