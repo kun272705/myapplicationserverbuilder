@@ -2,23 +2,19 @@
 
 set -euo pipefail
 
+if [[ "${MODE:=development}" != production ]]; then
+
+	MODE=development
+
+fi
+
 rm -rf dst/cfg/
 
 mkdir -p dst/cfg/
 
-if [[ "${MODE:-development}" == production ]]; then
+printf "Building src/logback.${MODE}.xml\n"
 
-	printf "Building src/logback.production.xml\n"
-
-	cp src/logback.production.xml dst/cfg/logback.xml
-
-else
-
-	printf "Building src/logback.development.xml\n"
-
-	cp src/logback.development.xml dst/cfg/logback.xml
-
-fi
+cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
 names=(myoriginserver)
 
