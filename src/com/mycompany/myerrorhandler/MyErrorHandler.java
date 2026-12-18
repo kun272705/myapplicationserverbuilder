@@ -39,7 +39,7 @@ public class MyErrorHandler extends ErrorHandler {
 
     String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
 
-    byte[] bytes = {};
+    byte[] bytes = null;
 
     try {
 
@@ -47,25 +47,33 @@ public class MyErrorHandler extends ErrorHandler {
 
     } catch (Exception e) {
 
-      logger.warn("Unable to encode the status2 {}", status2, e);
+      logger.warn("Unable to serve the request", e);
 
     }
 
-    String contentType = "text/plain";
+    if (bytes != null) {
 
-    int contentLength = bytes.length;
+      String contentType = "text/plain";
 
-    Http2Headers headers = new DefaultHttp2Headers();
-    headers.status(String.valueOf(status));
-    headers.set(HttpHeaderNames.CONTENT_TYPE, contentType);
-    headers.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
+      int contentLength = bytes.length;
 
-    Http2HeadersFrame headersFrame = new DefaultHttp2HeadersFrame(headers);
+      Http2Headers headers = new DefaultHttp2Headers();
+      headers.status(String.valueOf(status));
+      headers.set(HttpHeaderNames.CONTENT_TYPE, contentType);
+      headers.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
 
-    Http2DataFrame dataFrame = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
+      Http2HeadersFrame headersFrame = new DefaultHttp2HeadersFrame(headers);
 
-    ctx.write(headersFrame.stream(stream));
-    ctx.writeAndFlush(dataFrame.stream(stream));
+      Http2DataFrame dataFrame = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
+
+      ctx.write(headersFrame.stream(stream));
+      ctx.writeAndFlush(dataFrame.stream(stream));
+
+    } else {
+
+      ctx.close();
+
+    }
 
   }
 
