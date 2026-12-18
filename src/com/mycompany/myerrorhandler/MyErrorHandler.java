@@ -10,9 +10,9 @@ import io.netty.channel.ChannelHandler.Sharable;
 @Sharable
 public class MyErrorHandler extends ChannelInboundHandlerAdapter {
 
-  private static Logger logger = LoggerFactory.getLogger(MyErrorHandler.class);
+  private Logger logger = LoggerFactory.getLogger(MyErrorHandler.class);
 
-  public MyErrorHandler(int code) {
+  public MyErrorHandler() {
 
   }
 

@@ -20,11 +20,13 @@ import com.mycompany.myfilehandler.MyFileHandler;
 
 public class MyRouter implements Router {
 
-  private static Logger logger = LoggerFactory.getLogger(MyRouter.class);
+  private Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
-  private HashMap<Path, ChannelHandler> routerTable = new HashMap<Path, ChannelHandler>();
+  private HashMap<Path, ChannelHandler> routerTable;
 
   public void buildRouterTable(Path pubDir) {
+
+    routerTable = new HashMap<Path, ChannelHandler>();
 
     FileVisitor<Path> fileVisitor = new SimpleFileVisitor<Path>() {
 
