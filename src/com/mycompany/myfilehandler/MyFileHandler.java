@@ -79,6 +79,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
       headers2.set(HttpHeaderNames.ETAG, eTag);
 
       Http2HeadersFrame headersFrame2;
+
       Http2DataFrame dataFrame2;
 
       switch (status) {
@@ -88,6 +89,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
           headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
 
           headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
+
           dataFrame2 = new DefaultHttp2DataFrame(contentBuffer.retainedDuplicate(), true);
 
           ctx.write(headersFrame2.stream(stream));
