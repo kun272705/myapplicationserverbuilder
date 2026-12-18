@@ -21,10 +21,6 @@ public class MyErrorHandler extends ErrorHandler {
 
   private Logger logger = LoggerFactory.getLogger(MyErrorHandler.class);
 
-  public MyErrorHandler() {
-
-  }
-
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
