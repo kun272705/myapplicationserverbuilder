@@ -6,7 +6,7 @@ import io.netty.handler.codec.http2.Http2FrameStream;
 
 public abstract class ErrorHandler extends ChannelInboundHandlerAdapter {
 
-  public abstract void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, String code);
+  public abstract void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status);
 
 }
 
