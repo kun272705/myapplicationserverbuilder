@@ -52,6 +52,7 @@ public class MyErrorHandler extends ErrorHandler {
     }
 
     String contentType = "text/plain";
+
     int contentLength = bytes.length;
 
     Http2Headers headers = new DefaultHttp2Headers();
