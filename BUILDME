@@ -17,8 +17,8 @@ printf "Building src/logback.${MODE}.xml\n"
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
 names=(
-	myfilehandler
 	myerrorhandler
+	myfilehandler
 	myoriginserver
 )
 

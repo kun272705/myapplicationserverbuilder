@@ -24,10 +24,15 @@ import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 import io.netty.handler.codec.http2.Http2DataFrame;
 
+import com.mycompany.myerrorhandler.ErrorHandler;
+import com.mycompany.myerrorhandler.MyErrorHandler;
+
 @Sharable
 public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
   private Logger logger = LoggerFactory.getLogger(MyFileHandler.class);
+
+  private ErrorHandler errorHandler = new MyErrorHandler();
 
   private String contentType;
   private int contentLength;
@@ -65,45 +70,47 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
       if (method == null || method.toString().toUpperCase() != "GET") {
 
-        throw new Exception("405");
+        errorHandler.handleError(ctx, stream, "405");
 
-      }
+      } else {
 
-      CharSequence ifNoneMatch = headers.get(HttpHeaderNames.IF_NONE_MATCH);
+        CharSequence ifNoneMatch = headers.get(HttpHeaderNames.IF_NONE_MATCH);
 
-      String status = (ifNoneMatch != null && Arrays.binarySearch(ifNoneMatch.toString().split("[, ]"), eTag) != -1) ? "304" : "200";
+        String status = (ifNoneMatch != null && Arrays.binarySearch(ifNoneMatch.toString().split("[, ]"), eTag) != -1) ? "304" : "200";
 
-      Http2Headers headers2 = new DefaultHttp2Headers();
-      headers2.status(status);
-      headers2.set(HttpHeaderNames.CONTENT_TYPE, contentType);
-      headers2.set(HttpHeaderNames.ETAG, eTag);
+        Http2Headers headers2 = new DefaultHttp2Headers();
+        headers2.status(status);
+        headers2.set(HttpHeaderNames.CONTENT_TYPE, contentType);
+        headers2.set(HttpHeaderNames.ETAG, eTag);
 
-      Http2HeadersFrame headersFrame2;
+        Http2HeadersFrame headersFrame2;
 
-      Http2DataFrame dataFrame2;
+        Http2DataFrame dataFrame2;
 
-      switch (status) {
+        switch (status) {
 
-        case "200":
+          case "200":
 
-          headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
+            headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
 
-          headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
+            headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
 
-          dataFrame2 = new DefaultHttp2DataFrame(contentBuffer.retainedDuplicate(), true);
+            dataFrame2 = new DefaultHttp2DataFrame(contentBuffer.retainedDuplicate(), true);
 
-          ctx.write(headersFrame2.stream(stream));
-          ctx.writeAndFlush(dataFrame2.stream(stream));
+            ctx.write(headersFrame2.stream(stream));
+            ctx.writeAndFlush(dataFrame2.stream(stream));
 
-          break;
+            break;
 
-        case "304":
+          case "304":
 
-          headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
+            headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
 
-          ctx.writeAndFlush(headersFrame2.stream(stream));
+            ctx.writeAndFlush(headersFrame2.stream(stream));
 
-          break;
+            break;
+
+        }
 
       }
 

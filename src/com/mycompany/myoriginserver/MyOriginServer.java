@@ -18,6 +18,7 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http2.Http2FrameCodec;
 import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
 
+import com.mycompany.myerrorhandler.ErrorHandler;
 import com.mycompany.myerrorhandler.MyErrorHandler;
 
 public class MyOriginServer {
@@ -36,7 +37,7 @@ public class MyOriginServer {
 
     Dispatcher dispatcher = new MyDispatcher(router);
 
-    ChannelHandler errorHandler = new MyErrorHandler();
+    ErrorHandler errorHandler = new MyErrorHandler();
 
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
