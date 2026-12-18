@@ -19,6 +19,8 @@ public class MyErrorHandler extends ChannelInboundHandlerAdapter {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
+    logger.debug("I am hit {}", cause.getMessage());
+
   }
 
 }

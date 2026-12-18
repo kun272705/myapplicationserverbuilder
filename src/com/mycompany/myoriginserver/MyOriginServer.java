@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
@@ -16,7 +17,8 @@ import io.netty.channel.MultiThreadIoEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http2.Http2FrameCodec;
 import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
-import io.netty.handler.codec.http2.Http2MultiplexHandler;
+
+import com.mycompany.myerrorhandler.MyErrorHandler;
 
 public class MyOriginServer {
 
@@ -34,6 +36,8 @@ public class MyOriginServer {
 
     Dispatcher dispatcher = new MyDispatcher(router);
 
+    ChannelHandler errorHandler = new MyErrorHandler();
+
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
       @Override
@@ -41,11 +45,10 @@ public class MyOriginServer {
 
         Http2FrameCodec http2FrameCodec = Http2FrameCodecBuilder.forServer().build();
 
-        Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
-
         ChannelPipeline channelPipeline = socketChannel.pipeline();
         channelPipeline.addLast("http2FrameCodec", http2FrameCodec);
-        channelPipeline.addLast("http2MultiplexHandler", http2MultiplexHandler);
+        channelPipeline.addLast("dispatcher", dispatcher);
+        channelPipeline.addLast("errorHandler", errorHandler);
 
       }
 

@@ -12,16 +12,12 @@ import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
-import com.mycompany.myerrorhandler.MyErrorHandler;
-
 @Sharable
 public class MyDispatcher extends Dispatcher {
 
   private Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
 
   private Router router;
-
-  private ChannelHandler errorHandler = new MyErrorHandler();
 
   public MyDispatcher(Router router) {
 
@@ -54,8 +50,6 @@ public class MyDispatcher extends Dispatcher {
 
     }
 
-    ctx.pipeline().addLast("errorHandler", errorHandler);
-
     ctx.fireChannelRead(msg);
 
   }
@@ -71,7 +65,7 @@ public class MyDispatcher extends Dispatcher {
 
     }
 
-    ctx.pipeline().addLast("channelHandler", channelHandler);
+    ctx.pipeline().addAfter("dispatcher", "channelHandler", channelHandler);
 
   }
 
