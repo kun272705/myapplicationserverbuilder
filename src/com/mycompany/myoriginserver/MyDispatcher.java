@@ -30,15 +30,6 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-
-    ctx.pipeline().addLast(errorHandler);
-
-    ctx.fireExceptionCaught(cause);
-
-  }
-
-  @Override
   public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
 
     if (msg instanceof Http2HeadersFrame) {
@@ -63,6 +54,8 @@ public class MyDispatcher extends Dispatcher {
 
     }
 
+    ctx.pipeline().addLast("errorHandler", errorHandler);
+
     ctx.fireChannelRead(msg);
 
   }
@@ -78,7 +71,7 @@ public class MyDispatcher extends Dispatcher {
 
     }
 
-    ctx.pipeline().addLast(channelHandler);
+    ctx.pipeline().addLast("channelHandler", channelHandler);
 
   }
 

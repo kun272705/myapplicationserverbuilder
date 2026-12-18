@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
 import io.netty.channel.epoll.EpollServerSocketChannel;
@@ -42,7 +43,9 @@ public class MyOriginServer {
 
         Http2MultiplexHandler http2MultiplexHandler = new Http2MultiplexHandler(dispatcher);
 
-        socketChannel.pipeline().addLast(http2FrameCodec, http2MultiplexHandler);
+        ChannelPipeline channelPipeline = socketChannel.pipeline();
+        channelPipeline.addLast("http2FrameCodec", http2FrameCodec);
+        channelPipeline.addLast("http2MultiplexHandler", http2MultiplexHandler);
 
       }
 
