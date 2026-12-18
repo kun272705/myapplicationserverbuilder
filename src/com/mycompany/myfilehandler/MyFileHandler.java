@@ -76,10 +76,10 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
         CharSequence ifNoneMatch = headers.get(HttpHeaderNames.IF_NONE_MATCH);
 
-        String status = (ifNoneMatch == null || Arrays.binarySearch(ifNoneMatch.toString().split("\\s*,\\s*"), eTag) < 0) ? "200" : "304";
+        int status = (ifNoneMatch == null || Arrays.binarySearch(ifNoneMatch.toString().split("\\s*,\\s*"), eTag) < 0) ? 200 : 304;
 
         Http2Headers headers2 = new DefaultHttp2Headers();
-        headers2.status(status);
+        headers2.status(String.valueOf(status));
         headers2.set(HttpHeaderNames.CONTENT_TYPE, contentType);
         headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
         headers2.set(HttpHeaderNames.ETAG, eTag);
@@ -90,7 +90,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
         switch (status) {
 
-          case "200":
+          case 200:
 
             headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
 
@@ -101,7 +101,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
             break;
 
-          case "304":
+          case 304:
 
             headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
 
