@@ -29,21 +29,15 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
   public MyFileHandler(Path path) throws Exception {
 
-    String contentType = URLConnection.guessContentTypeFromName(path.toString());
-
     byte[] bytes = Files.readAllBytes(path);
-    ByteBuf content = Unpooled.copiedBuffer(bytes);
+
+    String contentType = URLConnection.guessContentTypeFromName(path.toString());
 
     long contentLength = bytes.length;
 
     MessageDigest md = MessageDigest.getInstance("SHA-256");
-    byte[] hashCode = md.digest(bytes);
-    String eTag = HexFormat.of().formatHex(hashCode);
-
-    this.content = content;
-    this.contentLength = contentLength;
-    this.eTag = eTag;
-logger.info(eTag);
+    byte[] digest = md.digest(bytes);
+    String hashCode = HexFormat.of().formatHex(digest);
 
   }
 
@@ -53,28 +47,6 @@ logger.info(eTag);
     if (msg instanceof Http2HeadersFrame) {
 
       Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
-
-      /*
-      Http2Headers headers = headersFrame.headers();
-
-      CharSequence method = headers.method();
-
-      CharSequence ifNoneMatch = headers.get(HttpHeaderNames.IF_NONE_MATCH);
-      */
-
-      Http2FrameStream stream = headersFrame.stream();
-
-      Http2Headers headers = new DefaultHttp2Headers();
-      headers.status("200");
-      headers.add(HttpHeaderNames.CONTENT_TYPE, "text/html; charset=UTF-8");
-      headers.setLong(HttpHeaderNames.CONTENT_LENGTH, contentLength);
-      headers.set(HttpHeaderNames.ETAG, eTag);
-      Http2HeadersFrame headersFrame2 = new DefaultHttp2HeadersFrame(headers);
-
-      ctx.write(headersFrame2.stream(stream));
-      ctx.write(new DefaultHttp2DataFrame(content.retainedDuplicate(), true).stream(stream));
-      ctx.flush();
-      content.retain();
 
     }
 
