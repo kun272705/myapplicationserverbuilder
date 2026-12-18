@@ -46,7 +46,7 @@ public class MyDispatcher extends Dispatcher {
 
       if (path == null || path.length() == 0 || path.charAt(0) != '/') {
 
-        errorHandler.handleError(ctx, stream, 400);
+        errorHandler.handleError(ctx, stream, 403);
 
       } else {
 
