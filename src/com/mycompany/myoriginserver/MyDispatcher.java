@@ -60,13 +60,15 @@ public class MyDispatcher extends Dispatcher {
 
         } catch (Exception _) {
 
-          errorHandler.handleError(ctx, stream, 400);
-
         }
 
         if (path3 != null) {
 
           dispatch(ctx, stream, path3);
+
+        } else {
+
+          errorHandler.handleError(ctx, stream, 400);
 
         }
 
