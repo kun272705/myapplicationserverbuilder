@@ -31,7 +31,6 @@ for name in ${names[@]}; do
 	printf "Building ${src}\n"
 
 	rm -rf dst/lib/com/
-
 	rm -f dst/lib/"$name"-*.jar
 
 	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
