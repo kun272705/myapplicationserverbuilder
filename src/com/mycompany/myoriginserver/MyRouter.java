@@ -139,8 +139,6 @@ public class MyRouter implements Router {
 
     }
 
-    logger.debug("Hitted the handler {} {}", path, channelHandler);
-
     return channelHandler;
 
   }

@@ -19,7 +19,25 @@ public class MyErrorHandler extends ChannelInboundHandlerAdapter {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.debug("I am hit {}", cause.getMessage());
+    String msg = cause.getMessage();
+
+    String status;
+
+    switch(msg) {
+
+      case "403":
+      case "404":
+      case "405":
+
+        status = msg;
+
+        break;
+
+      default:
+
+        status = "500";
+
+    }
 
   }
 

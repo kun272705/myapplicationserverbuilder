@@ -16,7 +16,11 @@ printf "Building src/logback.${MODE}.xml\n"
 
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
-names=(myfilehandler myerrorhandler myoriginserver)
+names=(
+	myfilehandler
+	myerrorhandler
+	myoriginserver
+)
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")
 
