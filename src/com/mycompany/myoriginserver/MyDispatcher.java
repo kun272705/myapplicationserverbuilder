@@ -85,13 +85,13 @@ public class MyDispatcher extends Dispatcher {
 
     ChannelHandler channelHandler = router.route(path);
 
-    if (channelHandler == null) {
+    if (channelHandler != null) {
 
-      errorHandler.handleError(ctx, stream, 404);
+      ctx.pipeline().addLast("channelHandler", channelHandler);
 
     } else {
 
-      ctx.pipeline().addLast("channelHandler", channelHandler);
+      errorHandler.handleError(ctx, stream, 404);
 
     }
 
