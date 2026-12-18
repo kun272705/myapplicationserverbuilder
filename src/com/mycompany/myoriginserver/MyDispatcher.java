@@ -32,7 +32,7 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
     if (msg instanceof Http2HeadersFrame) {
 
@@ -52,9 +52,23 @@ public class MyDispatcher extends Dispatcher {
 
         String path2 = path.toString();
 
-        String path3 = URLDecoder.decode(path2, "UTF-8");
+        String path3 = null;
 
-        dispatch(ctx, stream, path3);
+        try {
+
+          path3 = URLDecoder.decode(path2, "UTF-8");
+
+        } catch (Exception _) {
+
+          errorHandler.handleError(ctx, stream, 400);
+
+        }
+
+        if (path3 != null) {
+
+          dispatch(ctx, stream, path3);
+
+        }
 
       }
 
@@ -65,7 +79,7 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void dispatch(ChannelHandlerContext ctx, Http2FrameStream stream, String path) throws Exception {
+  public void dispatch(ChannelHandlerContext ctx, Http2FrameStream stream, String path) {
 
     ChannelHandler channelHandler = router.route(path);
 

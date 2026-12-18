@@ -56,7 +56,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
     if (msg instanceof Http2HeadersFrame) {
 

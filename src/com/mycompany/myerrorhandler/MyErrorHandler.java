@@ -47,7 +47,7 @@ public class MyErrorHandler extends ErrorHandler {
 
     } catch (Exception e) {
 
-      logger.warn("Unable to encode the string {}", status2, e);
+      logger.warn("Unable to encode the status2 {}", status2, e);
 
     }
 
