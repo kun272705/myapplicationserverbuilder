@@ -26,8 +26,6 @@ public class MyErrorHandler extends ErrorHandler {
 
     logger.warn("Unable to serve the request", cause);
 
-    ctx.close();
-
   }
 
   @Override
