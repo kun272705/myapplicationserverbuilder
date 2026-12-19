@@ -24,7 +24,7 @@ public class MyErrorHandler extends ErrorHandler {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("Unable to serve the request", cause);
+    logger.warn("Unable to recover from the server exception", cause);
 
   }
 

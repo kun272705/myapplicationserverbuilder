@@ -76,7 +76,7 @@ public class MyRouter implements Router {
 
     } catch (Exception e) {
 
-      logger.warn("Unable to walk the tree", e);
+      logger.warn("Unable to walk the tree {}", pubDir, e);
 
     }
 
