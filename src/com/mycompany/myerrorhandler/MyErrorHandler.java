@@ -35,41 +35,31 @@ public class MyErrorHandler extends ErrorHandler {
 
     String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
 
-    byte[] bytes = null;
+    byte[] bytes = {};
 
     try {
 
       bytes = status2.getBytes("UTF-8");
 
-    } catch (Exception e) {
-
-      logger.warn("Unable to serve the request", e);
+    } catch (Exception _) {
 
     }
 
-    if (bytes != null) {
+    String contentType = "text/plain";
 
-      String contentType = "text/plain";
+    int contentLength = bytes.length;
 
-      int contentLength = bytes.length;
+    Http2Headers headers = new DefaultHttp2Headers();
+    headers.status(String.valueOf(status));
+    headers.set(HttpHeaderNames.CONTENT_TYPE, contentType);
+    headers.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
 
-      Http2Headers headers = new DefaultHttp2Headers();
-      headers.status(String.valueOf(status));
-      headers.set(HttpHeaderNames.CONTENT_TYPE, contentType);
-      headers.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
+    Http2HeadersFrame headersFrame = new DefaultHttp2HeadersFrame(headers);
 
-      Http2HeadersFrame headersFrame = new DefaultHttp2HeadersFrame(headers);
+    Http2DataFrame dataFrame = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
 
-      Http2DataFrame dataFrame = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
-
-      ctx.write(headersFrame.stream(stream));
-      ctx.writeAndFlush(dataFrame.stream(stream));
-
-    } else {
-
-      ctx.close();
-
-    }
+    ctx.write(headersFrame.stream(stream));
+    ctx.writeAndFlush(dataFrame.stream(stream));
 
   }
 

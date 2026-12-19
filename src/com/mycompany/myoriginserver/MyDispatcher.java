@@ -87,7 +87,7 @@ public class MyDispatcher extends Dispatcher {
 
     if (channelHandler != null) {
 
-      ctx.pipeline().addLast("channelHandler", channelHandler);
+      ctx.pipeline().addAfter("dispatcher", "channelHandler", channelHandler);
 
     } else {
 
