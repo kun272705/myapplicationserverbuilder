@@ -44,33 +44,27 @@ public class MyDispatcher extends Dispatcher {
 
       CharSequence path = headers.path();
 
-      if (path == null || path.length() == 0 || path.charAt(0) != '/') {
+      String path2 = null;
 
-        errorHandler.handleError(ctx, stream, 403);
-
-      } else {
-
-        String path2 = path.toString();
-
-        String path3 = null;
+      if (path != null && path.length() > 0 && path.charAt(0) == '/') {
 
         try {
 
-          path3 = URLDecoder.decode(path2, "UTF-8");
+          path2 = URLDecoder.decode(path.toString(), "UTF-8");
 
         } catch (Exception _) {
 
         }
 
-        if (path3 != null) {
+      }
 
-          dispatch(ctx, stream, path3);
+      if (path2 != null) {
 
-        } else {
+        dispatch(ctx, stream, path2);
 
-          errorHandler.handleError(ctx, stream, 400);
+      } else {
 
-        }
+        errorHandler.handleError(ctx, stream, 400);
 
       }
 
