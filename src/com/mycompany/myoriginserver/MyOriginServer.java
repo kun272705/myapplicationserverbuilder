@@ -64,6 +64,7 @@ public class MyOriginServer {
         if (!eventLoopGroup.isShuttingDown()) {
 
           logger.debug("Gracefully shutting down the server");
+
           eventLoopGroup.shutdownGracefully();
 
         }
@@ -81,6 +82,7 @@ public class MyOriginServer {
     try {
 
       ChannelFuture channelFuture = serverBootstrap.bind(inetAddr, inetPort).sync();
+
       logger.debug("Started the server");
 
       channelFuture.channel().closeFuture().sync();
@@ -92,6 +94,7 @@ public class MyOriginServer {
     }
 
     logger.debug("Gracefully shutting down the server");
+
     eventLoopGroup.shutdownGracefully();
 
   }
