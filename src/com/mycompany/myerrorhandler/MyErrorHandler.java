@@ -22,13 +22,6 @@ public class MyErrorHandler extends ErrorHandler {
   private Logger logger = LoggerFactory.getLogger(MyErrorHandler.class);
 
   @Override
-  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-
-    logger.warn("Unable to recover {} {}", this, ctx, cause);
-
-  }
-
-  @Override
   public void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status) {
 
     String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
@@ -58,6 +51,15 @@ public class MyErrorHandler extends ErrorHandler {
 
     ctx.write(headersFrame.stream(stream));
     ctx.writeAndFlush(dataFrame.stream(stream));
+
+    logger.info("Handled the error {} {} {} {}", this, ctx, stream, status);
+
+  }
+
+  @Override
+  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+
+    logger.warn("Unable to handle the error {} {}", this, ctx, cause);
 
   }
 

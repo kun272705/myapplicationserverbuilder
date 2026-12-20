@@ -58,7 +58,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
   @Override
   public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
-    logger.info("Hit the handler {} {} {}", this, ctx, msg);
+    logger.info("I am hit {} {} {}", this, ctx, msg);
 
     if (msg instanceof Http2HeadersFrame) {
 
