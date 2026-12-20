@@ -24,12 +24,14 @@ public class MyErrorHandler extends ErrorHandler {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("Unable to recover from the server exception", cause);
+    logger.warn("Unable to recover", cause);
 
   }
 
   @Override
   public void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status) {
+
+    logger.debug("I am hit {}", this);
 
     String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
 

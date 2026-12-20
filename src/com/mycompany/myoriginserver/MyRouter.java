@@ -33,6 +33,8 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
 
+        logger.debug("Visiting the file {}", path);
+
         if (attrs.isRegularFile()) {
 
           Path path2 = pubDir.relativize(path);
@@ -72,6 +74,8 @@ public class MyRouter implements Router {
 
     try {
 
+      logger.debug("Walking the tree {}", pubDir);
+
       Files.walkFileTree(pubDir, fileVisitor);
 
     } catch (Exception e) {
@@ -110,32 +114,28 @@ public class MyRouter implements Router {
 
     ChannelHandler channelHandler = null;
 
-    if (!path.endsWith(".jar")) {
+    Path path2 = Path.of(path);
 
-      Path path2 = Path.of(path);
+    Path path3 = path2.normalize();
 
-      Path path3 = path2.normalize();
+    boolean isFound = false;
 
-      boolean isFound = false;
+    if (path.endsWith("/")) {
 
-      if (path.endsWith("/")) {
+      isFound =
+        (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
+        (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null
+      ;
 
-        isFound = 
-          (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
-          (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null
-        ;
+    } else {
 
-      } else {
-
-        isFound =
-          (channelHandler = routerTable.get(path3)) != null ||
-          (channelHandler = routerTable.get(Path.of(path3.toString().replaceFirst("\\.[^\\.]+$", "") + ".jar"))) != null ||
-          (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
-          (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null ||
-          (channelHandler = routerTable.get(path3.resolveSibling("default.jar"))) != null
-        ;
-
-      }
+      isFound =
+        (channelHandler = routerTable.get(path3)) != null ||
+        (channelHandler = routerTable.get(Path.of(path3.toString().replaceFirst("\\.[^\\.]+$", "") + ".jar"))) != null ||
+        (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
+        (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null ||
+        (channelHandler = routerTable.get(path3.resolveSibling("default.jar"))) != null
+      ;
 
     }
 
