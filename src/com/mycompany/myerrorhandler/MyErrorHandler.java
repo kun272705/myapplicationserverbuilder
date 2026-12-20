@@ -31,8 +31,6 @@ public class MyErrorHandler extends ErrorHandler {
   @Override
   public void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status) {
 
-    logger.debug("I am hit {}", this);
-
     String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
 
     byte[] bytes = {};

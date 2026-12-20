@@ -33,8 +33,6 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
 
-        logger.debug("Visiting the file {}", path);
-
         if (attrs.isRegularFile()) {
 
           Path path2 = pubDir.relativize(path);
@@ -47,7 +45,7 @@ public class MyRouter implements Router {
 
             routerTable.put(path3, channelHandler);
 
-            logger.debug("Loaded the handler {} {}", path3, channelHandler);
+            logger.info("Loaded the handler {} {}", path3, channelHandler);
 
           } catch (Exception e) {
 
@@ -61,22 +59,13 @@ public class MyRouter implements Router {
 
       }
 
-      @Override
-      public FileVisitResult visitFileFailed(Path path, IOException e) {
-
-        logger.warn("Unable to visit the file {}", path, e);
-
-        return FileVisitResult.CONTINUE;
-
-      }
-
     };
 
     try {
 
-      logger.debug("Walking the tree {}", pubDir);
-
       Files.walkFileTree(pubDir, fileVisitor);
+
+      logger.info("Walked the tree {}", pubDir);
 
     } catch (Exception e) {
 
