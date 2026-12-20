@@ -111,6 +111,8 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
         }
 
+        logger.info("{} {} {} {}", ctx.channel().remoteAddress(), method, headers.path(), status);
+
       }
 
     }
