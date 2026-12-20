@@ -22,15 +22,21 @@ public class MyErrorHandler extends ErrorHandler {
   private Logger logger = LoggerFactory.getLogger(MyErrorHandler.class);
 
   @Override
-  public void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status) {
+  public void handleError(ChannelHandlerContext ctx, Object msg, int status) {
 
-    String status2 = HttpResponseStatus.valueOf(status).toString() + "\n";
+    Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
+
+    Http2FrameStream stream = headersFrame.stream();
+
+    Http2Headers headers = headersFrame.headers();
+
+    String content = HttpResponseStatus.valueOf(status).toString() + "\n";
 
     byte[] bytes = {};
 
     try {
 
-      bytes = status2.getBytes("UTF-8");
+      bytes = content.getBytes("UTF-8");
 
     } catch (Exception _) {
 
@@ -40,26 +46,26 @@ public class MyErrorHandler extends ErrorHandler {
 
     int contentLength = bytes.length;
 
-    Http2Headers headers = new DefaultHttp2Headers();
-    headers.status(String.valueOf(status));
-    headers.set(HttpHeaderNames.CONTENT_TYPE, contentType);
-    headers.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
+    Http2Headers headers2 = new DefaultHttp2Headers();
+    headers2.status(String.valueOf(status));
+    headers2.set(HttpHeaderNames.CONTENT_TYPE, contentType);
+    headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
 
-    Http2HeadersFrame headersFrame = new DefaultHttp2HeadersFrame(headers);
+    Http2HeadersFrame headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
 
-    Http2DataFrame dataFrame = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
+    Http2DataFrame dataFrame2 = new DefaultHttp2DataFrame(Unpooled.copiedBuffer(bytes), true);
 
-    ctx.write(headersFrame.stream(stream));
-    ctx.writeAndFlush(dataFrame.stream(stream));
+    ctx.write(headersFrame2.stream(stream));
+    ctx.writeAndFlush(dataFrame2.stream(stream));
 
-    logger.info("Handled the error {}", status);
+    logger.info("{} {} {} {}", ctx.channel().remoteAddress(), headers.method(), headers.path(), status);
 
   }
 
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("Unable to handle the error {}", cause.toString(), cause);
+    logger.warn("Encountered an exception", cause);
 
   }
 

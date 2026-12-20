@@ -2,11 +2,10 @@ package com.mycompany.myerrorhandler;
 
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.handler.codec.http2.Http2FrameStream;
 
 public abstract class ErrorHandler extends ChannelInboundHandlerAdapter {
 
-  public abstract void handleError(ChannelHandlerContext ctx, Http2FrameStream stream, int status);
+  public abstract void handleError(ChannelHandlerContext ctx, Object msg, int status);
 
 }
 

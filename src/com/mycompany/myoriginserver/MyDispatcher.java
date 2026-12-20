@@ -55,11 +55,11 @@ public class MyDispatcher extends Dispatcher {
 
       if (path2 != null) {
 
-        dispatch(ctx, stream, path2);
+        dispatch(ctx, msg, path2);
 
       } else {
 
-        errorHandler.handleError(ctx, stream, 400);
+        errorHandler.handleError(ctx, msg, 400);
 
       }
 
@@ -70,7 +70,7 @@ public class MyDispatcher extends Dispatcher {
   }
 
   @Override
-  public void dispatch(ChannelHandlerContext ctx, Http2FrameStream stream, String path) {
+  public void dispatch(ChannelHandlerContext ctx, Object msg, String path) {
 
     ChannelHandler channelHandler = router.route(path);
 
@@ -80,7 +80,7 @@ public class MyDispatcher extends Dispatcher {
 
     } else {
 
-      errorHandler.handleError(ctx, stream, 404);
+      errorHandler.handleError(ctx, msg, 404);
 
     }
 
