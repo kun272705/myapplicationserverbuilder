@@ -87,7 +87,7 @@ public class MyOriginServer {
 
     } catch (Exception e) {
 
-      logger.warn("Unable to start the server", e);
+      logger.error("Unable to start the server", e);
 
     }
 
