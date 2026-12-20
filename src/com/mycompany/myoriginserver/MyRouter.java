@@ -32,25 +32,21 @@ public class MyRouter implements Router {
       @Override
       public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
 
-        if (attrs.isRegularFile()) {
+        Path path2 = pubDir.relativize(path);
 
-          Path path2 = pubDir.relativize(path);
+        Path path3 = Path.of("/").resolve(path2);
 
-          Path path3 = Path.of("/").resolve(path2);
+        try {
 
-          try {
+          ChannelHandler channelHandler = newHandlerInstance(path);
 
-            ChannelHandler channelHandler = newHandlerInstance(path);
+          routerTable.put(path3, channelHandler);
 
-            routerTable.put(path3, channelHandler);
+          logger.info("Loaded the handler {} {}", path3, channelHandler);
 
-            logger.info("Loaded the handler {} {}", path3, channelHandler);
+        } catch (Exception e) {
 
-          } catch (Exception e) {
-
-            logger.warn("Unable to load the handler {}", path3, e);
-
-          }
+          logger.warn("Unable to load the handler {}", path3, e);
 
         }
 
