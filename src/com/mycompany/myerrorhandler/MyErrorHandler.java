@@ -24,7 +24,7 @@ public class MyErrorHandler extends ErrorHandler {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("Unable to recover", cause);
+    logger.warn("Unable to recover {} {}", this, ctx, cause);
 
   }
 

@@ -1,6 +1,5 @@
 package com.mycompany.myoriginserver;
 
-import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.attribute.BasicFileAttributes;

@@ -3,9 +3,6 @@ package com.mycompany.myoriginserver;
 import java.net.URLDecoder;
 import java.nio.file.Path;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
@@ -18,8 +15,6 @@ import com.mycompany.myerrorhandler.MyErrorHandler;
 
 @Sharable
 public class MyDispatcher extends Dispatcher {
-
-  private Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
 
   private Router router;
 
