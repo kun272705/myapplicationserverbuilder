@@ -52,14 +52,14 @@ public class MyErrorHandler extends ErrorHandler {
     ctx.write(headersFrame.stream(stream));
     ctx.writeAndFlush(dataFrame.stream(stream));
 
-    logger.info("Handled the error {} {} {} {}", this, ctx, stream, status);
+    logger.info("Handled the error {}", status);
 
   }
 
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("Unable to handle the error {} {}", this, ctx, cause);
+    logger.warn("Unable to handle the error {}", cause.toString(), cause);
 
   }
 
