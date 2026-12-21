@@ -6,7 +6,6 @@ import org.slf4j.LoggerFactory;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
-import io.netty.handler.codec.http.HttpHeaderNames;
 import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http2.Http2FrameStream;
 import io.netty.handler.codec.http2.Http2Headers;
@@ -48,8 +47,8 @@ public class MyErrorHandler extends ErrorHandler {
 
     Http2Headers headers2 = new DefaultHttp2Headers();
     headers2.status(String.valueOf(status));
-    headers2.set(HttpHeaderNames.CONTENT_TYPE, contentType);
-    headers2.set(HttpHeaderNames.CONTENT_LENGTH, String.valueOf(contentLength));
+    headers2.set("content-type", contentType);
+    headers2.set("content-length", String.valueOf(contentLength));
 
     Http2HeadersFrame headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
 
@@ -58,14 +57,14 @@ public class MyErrorHandler extends ErrorHandler {
     ctx.write(headersFrame2.stream(stream));
     ctx.writeAndFlush(dataFrame2.stream(stream));
 
-    logger.info("{} {} {} {}", ctx.channel().remoteAddress(), headers.method(), headers.path(), status);
+    logger.info("{} {} {} {}", headers.get("x-real-ip"), headers.method(), headers.path(), status);
 
   }
 
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("{} {} {} {}", ctx.channel().remoteAddress(), "_", "_", "_", cause);
+    logger.warn("{} {} {} {}", "_", "_", "_", "_", cause);
 
   }
 
