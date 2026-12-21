@@ -19,7 +19,7 @@ cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 names=(
 	myerrorhandler
 	myfilehandler
-	myoriginserver
+	myappserver
 )
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//g" -e "s/<\/version>//g")

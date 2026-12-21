@@ -1,4 +1,4 @@
-package com.mycompany.myoriginserver;
+package com.mycompany.myappserver;
 
 import java.nio.file.Path;
 
@@ -20,11 +20,11 @@ import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
 import com.mycompany.myerrorhandler.ErrorHandler;
 import com.mycompany.myerrorhandler.MyErrorHandler;
 
-public class MyOriginServer {
+public class MyAppServer {
 
   public static void main(String[] args) {
 
-    Logger logger = LoggerFactory.getLogger(MyOriginServer.class);
+    Logger logger = LoggerFactory.getLogger(MyAppServer.class);
 
     Path pubDir = Path.of(args[0]);
 
