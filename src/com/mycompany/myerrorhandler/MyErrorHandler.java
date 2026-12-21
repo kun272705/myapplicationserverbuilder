@@ -65,7 +65,7 @@ public class MyErrorHandler extends ErrorHandler {
   @Override
   public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
 
-    logger.warn("{} {} {} {}", ctx.channel().remoteAddress(), "-", "-", "-", cause);
+    logger.warn("{} {} {} {}", ctx.channel().remoteAddress(), "_", "_", "_", cause);
 
   }
 
