@@ -57,7 +57,7 @@ public class MyErrorHandler extends ErrorHandler {
     ctx.write(headersFrame2.stream(stream));
     ctx.writeAndFlush(dataFrame2.stream(stream));
 
-    logger.info("{} {} {} {}", headers.get("x-real-ip"), headers.method(), headers.path(), status);
+    logger.info("{} {} {} {}", headers.get("x-forwarded-for"), headers.method(), headers.path(), status);
 
   }
 

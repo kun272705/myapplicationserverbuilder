@@ -110,7 +110,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
         }
 
-        logger.info("{} {} {} {}", headers.get("x-real-ip"), headers.method(), headers.path(), status);
+        logger.info("{} {} {} {}", headers.get("x-forwarded-for"), headers.method(), headers.path(), status);
 
       }
 
