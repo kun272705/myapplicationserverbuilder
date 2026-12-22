@@ -61,12 +61,5 @@ public class MyErrorHandler extends ErrorHandler {
 
   }
 
-  @Override
-  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
-
-    logger.warn("{} {} {} {}", "_", "_", "_", "_", cause);
-
-  }
-
 }
 
