@@ -1,4 +1,4 @@
-package com.mycompany.myappserver;
+package com.mycompany.myapplicationserver;
 
 import java.net.URL;
 import java.net.URLClassLoader;

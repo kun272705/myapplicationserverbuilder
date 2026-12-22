@@ -1,4 +1,4 @@
-package com.mycompany.myappserver;
+package com.mycompany.myapplicationserver;
 
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;

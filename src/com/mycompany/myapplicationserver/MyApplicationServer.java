@@ -1,4 +1,4 @@
-package com.mycompany.myappserver;
+package com.mycompany.myapplicationserver;
 
 import java.nio.file.Path;
 
@@ -17,11 +17,11 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.handler.codec.http2.Http2FrameCodec;
 import io.netty.handler.codec.http2.Http2FrameCodecBuilder;
 
-public class MyAppServer {
+public class MyApplicationServer {
 
   public static void main(String[] args) {
 
-    Logger logger = LoggerFactory.getLogger(MyAppServer.class);
+    Logger logger = LoggerFactory.getLogger(MyApplicationServer.class);
 
     Path pubDir = Path.of(args[0]);
 

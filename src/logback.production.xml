@@ -2,11 +2,11 @@
 
   <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
 
-    <file>/var/log/myappserver/myappserver.log</file>
+    <file>/var/log/myapplicationserver/myapplicationserver.log</file>
 
     <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 
-      <fileNamePattern>/var/log/myappserver/myappserver.log.%d{yyyyMMdd}.tar.gz</fileNamePattern>
+      <fileNamePattern>/var/log/myapplicationserver/myapplicationserver.log.%d{yyyyMMdd}.tar.gz</fileNamePattern>
 
     </rollingPolicy>
 
