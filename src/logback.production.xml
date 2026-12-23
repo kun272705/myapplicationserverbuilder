@@ -6,7 +6,7 @@
 
     <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 
-      <fileNamePattern>/var/log/myapplicationserver/myapplicationserver.log.%d{yyyyMMdd}.tar.gz</fileNamePattern>
+      <fileNamePattern>/var/log/myapplicationserver/myapplicationserver.log.%d{yyyyMMdd}.gz</fileNamePattern>
 
     </rollingPolicy>
 
