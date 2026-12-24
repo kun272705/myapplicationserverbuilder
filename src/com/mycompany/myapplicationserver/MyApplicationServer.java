@@ -59,6 +59,8 @@ public class MyApplicationServer {
 
           eventLoopGroup.shutdownGracefully();
 
+          logger.info("Gracefully shutting down the server");
+
         }
 
       }
@@ -86,6 +88,8 @@ public class MyApplicationServer {
     }
 
     eventLoopGroup.shutdownGracefully();
+
+    logger.info("Gracefully shutting down the server");
 
   }
 
