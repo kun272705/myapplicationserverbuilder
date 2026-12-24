@@ -69,7 +69,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
       if (method == null || method.toString().toUpperCase() != "GET") {
 
-        errorHandler.handleError(ctx, msg, 405);
+        errorHandler.handleError(ctx, msg, 501);
 
       } else {
 
