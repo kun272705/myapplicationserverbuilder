@@ -1,7 +1,6 @@
 package com.mycompany.myapplicationserver;
 
 import java.net.URLDecoder;
-import java.nio.file.Path;
 
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
