@@ -96,13 +96,13 @@ public class MyRouter implements Router {
 
   public ChannelHandler route(String path) {
 
-    ChannelHandler channelHandler = null;
-
     Path path2 = Path.of(path);
 
     Path path3 = path2.normalize();
 
     boolean isFound = false;
+
+    ChannelHandler channelHandler = null;
 
     if (path.endsWith("/")) {
 
