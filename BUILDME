@@ -16,13 +16,13 @@ printf "Building src/logback.${MODE}.xml\n"
 
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
+version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
+
 names=(
 	myerrorhandler
 	myfilehandler
 	myapplicationserver
 )
-
-version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
 
 for name in ${names[@]}; do
 
