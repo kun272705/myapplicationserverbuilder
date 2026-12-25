@@ -100,9 +100,9 @@ public class MyRouter implements Router {
 
     Path path3 = path2.normalize();
 
-    boolean isFound = false;
-
     ChannelHandler channelHandler = null;
+
+    boolean isFound = false;
 
     if (path.endsWith("/")) {
 
