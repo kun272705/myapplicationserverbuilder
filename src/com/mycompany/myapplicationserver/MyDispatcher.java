@@ -5,12 +5,13 @@ import java.net.URLDecoder;
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelInboundHandlerAdapter;
 import io.netty.handler.codec.http2.Http2FrameStream;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
 @Sharable
-public class MyDispatcher extends Dispatcher {
+public class MyDispatcher extends ChannelInboundHandlerAdapter {
 
   private Router router;
 
@@ -51,7 +52,17 @@ public class MyDispatcher extends Dispatcher {
 
       if (path2 != null) {
 
-        dispatch(ctx, msg, path2);
+        ChannelHandler channelHandler = router.route(path2);
+
+        if (channelHandler != null) {
+
+          ctx.pipeline().addAfter("dispatcher", "channelHandler", channelHandler);
+
+        } else {
+
+          errorHandler.handleError(ctx, msg, 404);
+
+        }
 
       } else {
 
@@ -62,23 +73,6 @@ public class MyDispatcher extends Dispatcher {
     }
 
     ctx.fireChannelRead(msg);
-
-  }
-
-  @Override
-  public void dispatch(ChannelHandlerContext ctx, Object msg, String path) {
-
-    ChannelHandler channelHandler = router.route(path);
-
-    if (channelHandler != null) {
-
-      ctx.pipeline().addAfter("dispatcher", "channelHandler", channelHandler);
-
-    } else {
-
-      errorHandler.handleError(ctx, msg, 404);
-
-    }
 
   }
 

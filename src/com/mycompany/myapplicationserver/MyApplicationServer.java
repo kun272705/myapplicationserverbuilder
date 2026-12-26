@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.epoll.EpollIoHandler;
@@ -31,7 +32,7 @@ public class MyApplicationServer {
     Router router = new MyRouter();
     router.buildRouterTable(pubDir);
 
-    Dispatcher dispatcher = new MyDispatcher(router);
+    ChannelHandler dispatcher = new MyDispatcher(router);
 
     ChannelInitializer<SocketChannel> channelInitializer = new ChannelInitializer<SocketChannel>() {
 
