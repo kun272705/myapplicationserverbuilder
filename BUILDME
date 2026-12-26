@@ -8,34 +8,25 @@ if [[ "${MODE:-development}" != production ]]; then
 
 fi
 
+printf "Building src/logback.${MODE}.xml\n"
+
 rm -rf dst/cfg/
 
 mkdir -p dst/cfg/
 
-printf "Building src/logback.${MODE}.xml\n"
-
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
-names=myapplicationserver
+printf "Building src/com/mycompany/myapplicationserver/\n"
+
+rm -rf dst/lib/com/
+rm -f dst/lib/myapplicationserver-*.jar
+
+javac src/com/mycompany/myapplicationserver/*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
+jar cf "dst/lib/myapplicationserver-${version}.jar" -C dst/lib/ com/
 
-for name in ${names[@]}; do
-
-	src="src/com/mycompany/${name}/"
-
-	printf "Building ${src}\n"
-
-	rm -rf dst/lib/com/
-	rm -f dst/lib/"$name"-*.jar
-
-	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
-
-	jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
-
-	rm -r dst/lib/com/
-
-done
+rm -r dst/lib/com/
 
 printf "Done\n"
 
