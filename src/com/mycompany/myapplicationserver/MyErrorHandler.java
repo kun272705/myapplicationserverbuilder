@@ -1,4 +1,4 @@
-package com.mycompany.myerrorhandler;
+package com.mycompany.myapplicationserver;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

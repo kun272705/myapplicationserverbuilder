@@ -1,4 +1,4 @@
-package com.mycompany.myfilehandler;
+package com.mycompany.myapplicationserver;
 
 import java.net.URLConnection;
 import java.nio.file.Files;
@@ -22,9 +22,6 @@ import io.netty.handler.codec.http2.Http2DataFrame;
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
 import io.netty.handler.codec.http2.DefaultHttp2DataFrame;
-
-import com.mycompany.myerrorhandler.ErrorHandler;
-import com.mycompany.myerrorhandler.MyErrorHandler;
 
 @Sharable
 public class MyFileHandler extends ChannelInboundHandlerAdapter {

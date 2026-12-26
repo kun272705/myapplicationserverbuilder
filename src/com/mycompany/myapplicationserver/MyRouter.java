@@ -15,8 +15,6 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.channel.ChannelHandler;
 
-import com.mycompany.myfilehandler.MyFileHandler;
-
 public class MyRouter implements Router {
 
   private Logger logger = LoggerFactory.getLogger(MyRouter.class);

@@ -9,9 +9,6 @@ import io.netty.handler.codec.http2.Http2FrameStream;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
-import com.mycompany.myerrorhandler.ErrorHandler;
-import com.mycompany.myerrorhandler.MyErrorHandler;
-
 @Sharable
 public class MyDispatcher extends Dispatcher {
 

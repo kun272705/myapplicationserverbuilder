@@ -16,13 +16,9 @@ printf "Building src/logback.${MODE}.xml\n"
 
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
-version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
+names=myapplicationserver
 
-names=(
-	myerrorhandler
-	myfilehandler
-	myapplicationserver
-)
+version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
 
 for name in ${names[@]}; do
 
@@ -35,15 +31,7 @@ for name in ${names[@]}; do
 
 	javac "$src"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
 
-	if [[ -d "${src}resources/" ]]; then
-
-		jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/ -C "$src" resources/
-
-	else
-
-		jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
-
-	fi
+	jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
 
 	rm -r dst/lib/com/
 
