@@ -16,15 +16,17 @@ mkdir -p dst/cfg/
 
 cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
 
-printf "Building src/com/mycompany/myapplicationserver/\n"
+name=myapplicationserver
+
+printf "Building src/com/mycompany/${name}/\n"
 
 rm -rf dst/lib/com/
-rm -f dst/lib/myapplicationserver-*.jar
+rm -f "dst/lib/${name}-"*.jar
 
-javac src/com/mycompany/myapplicationserver/*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
+javac "src/com/mycompany/${name}/"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
-jar cf "dst/lib/myapplicationserver-${version}.jar" -C dst/lib/ com/
+jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
 
 rm -r dst/lib/com/
 
