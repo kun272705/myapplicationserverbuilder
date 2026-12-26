@@ -40,11 +40,11 @@ public class MyRouter implements Router {
 
           routerTable.put(path3, channelHandler);
 
-          logger.info("Loaded the handler {} {}", path3, channelHandler);
+          logger.info("Loaded the node {} {}", path3, channelHandler);
 
         } catch (Exception e) {
 
-          logger.warn("Unable to load the handler {}", path3, e);
+          logger.warn("Unable to load the node {}", path3, e);
 
         }
 
