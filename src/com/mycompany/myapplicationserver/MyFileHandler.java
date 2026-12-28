@@ -73,15 +73,6 @@ public class MyFileHandler extends MyErrorHandler {
 
         switch (statusCode) {
 
-          case 304:
-
-            headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
-
-            ctx.write(headersFrame2);
-            ctx.flush();
-
-            break;
-
           case 200:
 
             headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
@@ -90,6 +81,15 @@ public class MyFileHandler extends MyErrorHandler {
 
             ctx.write(headersFrame2);
             ctx.write(dataFrame2);
+            ctx.flush();
+
+            break;
+
+          case 304:
+
+            headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
+
+            ctx.write(headersFrame2);
             ctx.flush();
 
             break;
