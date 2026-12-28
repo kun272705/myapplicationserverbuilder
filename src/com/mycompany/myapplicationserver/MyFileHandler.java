@@ -14,8 +14,6 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
-import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.handler.codec.http2.Http2FrameStream;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 import io.netty.handler.codec.http2.Http2DataFrame;
@@ -24,26 +22,22 @@ import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
 import io.netty.handler.codec.http2.DefaultHttp2DataFrame;
 
 @Sharable
-public class MyFileHandler extends ChannelInboundHandlerAdapter {
+public class MyFileHandler extends MyErrorHandler {
 
   private Logger logger = LoggerFactory.getLogger(MyFileHandler.class);
 
-  private ErrorHandler errorHandler = new MyErrorHandler();
+  private ByteBuf content;
 
   private String contentType;
-  private int contentLength;
-  private String eTag;
 
-  private ByteBuf contentBuffer;
+  private String eTag;
 
   public MyFileHandler(Path path) throws Exception {
 
     byte[] bytes = Files.readAllBytes(path);
-    contentBuffer = Unpooled.wrappedBuffer(bytes);
+    content = Unpooled.unreleasableBuffer(Unpooled.wrappedBuffer(bytes));
 
     contentType = URLConnection.guessContentTypeFromName(path.toString());
-
-    contentLength = bytes.length;
 
     MessageDigest md = MessageDigest.getInstance("SHA-256");
     byte[] digest = md.digest(bytes);
@@ -52,62 +46,61 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
 
     if (msg instanceof Http2HeadersFrame) {
 
       Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
 
-      Http2FrameStream stream = headersFrame.stream();
-
       Http2Headers headers = headersFrame.headers();
 
       CharSequence method = headers.method();
 
-      if (method == null || method.toString().toUpperCase() != "GET") {
-
-        errorHandler.handleError(ctx, msg, 501);
-
-      } else {
+      if (method != null && method.toString() == "GET") {
 
         CharSequence ifNoneMatch = headers.get("if-none-match");
 
-        int status = (ifNoneMatch == null || Arrays.binarySearch(ifNoneMatch.toString().split("\\s*,\\s*"), eTag) < 0) ? 200 : 304;
+        int statusCode = (ifNoneMatch != null && Arrays.binarySearch(ifNoneMatch.toString().split("\\s*,\\s*"), eTag) >= 0) ? 304 : 200;
 
         Http2Headers headers2 = new DefaultHttp2Headers();
-        headers2.status(String.valueOf(status));
+        headers2.status(String.valueOf(statusCode));
         headers2.set("content-type", contentType);
-        headers2.set("content-length", String.valueOf(contentLength));
         headers2.set("etag", eTag);
 
         Http2HeadersFrame headersFrame2;
 
         Http2DataFrame dataFrame2;
 
-        switch (status) {
-
-          case 200:
-
-            headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
-
-            dataFrame2 = new DefaultHttp2DataFrame(contentBuffer.retainedDuplicate(), true);
-
-            ctx.write(headersFrame2.stream(stream));
-            ctx.writeAndFlush(dataFrame2.stream(stream));
-
-            break;
+        switch (statusCode) {
 
           case 304:
 
             headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
 
-            ctx.writeAndFlush(headersFrame2.stream(stream));
+            ctx.write(headersFrame2);
+            ctx.flush();
+
+            break;
+
+          case 200:
+
+            headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
+
+            dataFrame2 = new DefaultHttp2DataFrame(content, true);
+
+            ctx.write(headersFrame2);
+            ctx.write(dataFrame2);
+            ctx.flush();
 
             break;
 
         }
 
-        logger.info("{} {} {} {}", headers.get("x-forwarded-for"), headers.method(), headers.path(), status);
+        logger.info("{} {} {} {}", headers.get("x-forwarded-for"), headers.method(), headers.path(), statusCode);
+
+      } else {
+
+        throw new Exception("501");
 
       }
 

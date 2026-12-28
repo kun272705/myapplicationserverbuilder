@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.channel.ChannelHandler;
 
-public class MyRouter implements Router {
+public class MyRouter {
 
   private Logger logger = LoggerFactory.getLogger(MyRouter.class);
 
@@ -36,15 +36,15 @@ public class MyRouter implements Router {
 
         try {
 
-          ChannelHandler channelHandler = newHandlerInstance(path);
+          ChannelHandler handler = newHandlerInstance(path);
 
-          routerTable.put(path3, channelHandler);
+          routerTable.put(path3, handler);
 
-          logger.info("Loaded the node {} {}", path3, channelHandler);
+          logger.info("Loaded the handler {} {}", path3, handler);
 
         } catch (Exception e) {
 
-          logger.warn("Unable to load the node {}", path3, e);
+          logger.warn("Unable to load the handler {}", path3, e);
 
         }
 
@@ -70,7 +70,7 @@ public class MyRouter implements Router {
 
   public ChannelHandler newHandlerInstance(Path path) throws Exception {
 
-    ChannelHandler channelHandler;
+    ChannelHandler handler;
 
     if (path.toString().endsWith(".jar")) {
 
@@ -80,15 +80,15 @@ public class MyRouter implements Router {
 
       Class<?> clazz = loader.loadClass("MyChannelHandler");
 
-      channelHandler = (ChannelHandler) clazz.getConstructor().newInstance();
+      handler = (ChannelHandler) clazz.getConstructor().newInstance();
 
     } else {
 
-      channelHandler = new MyFileHandler(path);
+      handler = new MyFileHandler(path);
 
     }
 
-    return channelHandler;
+    return handler;
 
   }
 
@@ -98,30 +98,30 @@ public class MyRouter implements Router {
 
     Path path3 = path2.normalize();
 
-    ChannelHandler channelHandler = null;
+    ChannelHandler handler = null;
 
-    boolean isFound = false;
+    boolean _isFound = false;
 
     if (path.endsWith("/")) {
 
-      isFound =
-        (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
-        (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null
+      _isFound =
+        (handler = routerTable.get(path3.resolve("index.html"))) != null ||
+        (handler = routerTable.get(path3.resolve("index.jar"))) != null
       ;
 
     } else {
 
-      isFound =
-        (channelHandler = routerTable.get(path3)) != null ||
-        (channelHandler = routerTable.get(Path.of(path3.toString().replaceFirst("\\.[^\\.]+$", "") + ".jar"))) != null ||
-        (channelHandler = routerTable.get(path3.resolve("index.html"))) != null ||
-        (channelHandler = routerTable.get(path3.resolve("index.jar"))) != null ||
-        (channelHandler = routerTable.get(path3.resolveSibling("default.jar"))) != null
+      _isFound =
+        (handler = routerTable.get(path3)) != null ||
+        (handler = routerTable.get(Path.of(path3.toString().replaceFirst("\\.[^\\.]+$", "") + ".jar"))) != null ||
+        (handler = routerTable.get(path3.resolve("index.html"))) != null ||
+        (handler = routerTable.get(path3.resolve("index.jar"))) != null ||
+        (handler = routerTable.get(path3.resolveSibling("default.jar"))) != null
       ;
 
     }
 
-    return channelHandler;
+    return handler;
 
   }
 

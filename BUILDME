@@ -10,7 +10,7 @@ fi
 
 printf "Building src/logback.${MODE}.xml\n"
 
-rm -rf dst/cfg/
+rm -r -f dst/cfg/
 
 mkdir -p dst/cfg/
 
@@ -20,7 +20,7 @@ name=myapplicationserver
 
 printf "Building src/com/mycompany/${name}/\n"
 
-rm -rf dst/lib/com/
+rm -r -f dst/lib/com/
 rm -f "dst/lib/${name}-"*.jar
 
 javac "src/com/mycompany/${name}/"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint

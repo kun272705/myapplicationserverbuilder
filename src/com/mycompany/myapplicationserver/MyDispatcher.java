@@ -2,35 +2,34 @@ package com.mycompany.myapplicationserver;
 
 import java.net.URLDecoder;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
-import io.netty.channel.ChannelInboundHandlerAdapter;
-import io.netty.handler.codec.http2.Http2FrameStream;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 
 @Sharable
-public class MyDispatcher extends ChannelInboundHandlerAdapter {
+public class MyDispatcher extends MyErrorHandler {
 
-  private Router router;
+  private Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
 
-  private ErrorHandler errorHandler = new MyErrorHandler();
+  private MyRouter router;
 
-  public MyDispatcher(Router router) {
+  public MyDispatcher(MyRouter router) {
 
     this.router = router;
 
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
 
     if (msg instanceof Http2HeadersFrame) {
 
       Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
-
-      Http2FrameStream stream = headersFrame.stream();
 
       Http2Headers headers = headersFrame.headers();
 
@@ -52,21 +51,21 @@ public class MyDispatcher extends ChannelInboundHandlerAdapter {
 
       if (path2 != null) {
 
-        ChannelHandler channelHandler = router.route(path2);
+        ChannelHandler handler = router.route(path2);
 
-        if (channelHandler != null) {
+        if (handler != null) {
 
-          ctx.pipeline().addAfter("dispatcher", "channelHandler", channelHandler);
+          ctx.pipeline().addLast("handler", handler);
 
         } else {
 
-          errorHandler.handleError(ctx, msg, 404);
+          throw new Exception("404");
 
         }
 
       } else {
 
-        errorHandler.handleError(ctx, msg, 400);
+        throw new Exception("400");
 
       }
 
