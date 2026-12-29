@@ -4,7 +4,6 @@ import java.net.URLConnection;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
-import java.util.Arrays;
 import java.util.HexFormat;
 
 import org.slf4j.Logger;
@@ -14,97 +13,146 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.handler.codec.http.HttpHeaderNames;
+import io.netty.handler.codec.http.HttpMethod;
+import io.netty.handler.codec.http.HttpResponseStatus;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
 import io.netty.handler.codec.http2.Http2DataFrame;
 import io.netty.handler.codec.http2.DefaultHttp2Headers;
 import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
 import io.netty.handler.codec.http2.DefaultHttp2DataFrame;
+import io.netty.util.AsciiString;
 
 @Sharable
-public class MyFileHandler extends MyErrorHandler {
+public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
   private Logger logger = LoggerFactory.getLogger(MyFileHandler.class);
 
-  private ByteBuf content;
+  private AsciiString contentType;
 
-  private String contentType;
+  private AsciiString eTag;
 
-  private String eTag;
+  private byte[] content;
 
   public MyFileHandler(Path path) throws Exception {
 
-    byte[] bytes = Files.readAllBytes(path);
-    content = Unpooled.unreleasableBuffer(Unpooled.wrappedBuffer(bytes));
+    String path2 = path.toString();
+    String contentType = URLConnection.guessContentTypeFromName(path2);
+    this.contentType = new AsciiString(contentType);
 
-    contentType = URLConnection.guessContentTypeFromName(path.toString());
+    content = Files.readAllBytes(path);
 
-    MessageDigest md = MessageDigest.getInstance("SHA-256");
-    byte[] digest = md.digest(bytes);
-    eTag = HexFormat.of().formatHex(digest);
+    byte[] digest = MessageDigest.getInstance("SHA-256").digest(content);
+    String digest2 = HexFormat.of().formatHex(digest);
+    eTag = new AsciiString(digest2);
 
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
-    if (msg instanceof Http2HeadersFrame) {
+    if (! (msg instanceof Http2HeadersFrame)) {
 
-      Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
+      ctx.fireChannelRead(msg);
 
-      Http2Headers headers = headersFrame.headers();
-
-      CharSequence method = headers.method();
-
-      if (method != null && method.toString() == "GET") {
-
-        CharSequence ifNoneMatch = headers.get("if-none-match");
-
-        int statusCode = (ifNoneMatch != null && Arrays.binarySearch(ifNoneMatch.toString().split("\\s*,\\s*"), eTag) >= 0) ? 304 : 200;
-
-        Http2Headers headers2 = new DefaultHttp2Headers();
-        headers2.status(String.valueOf(statusCode));
-        headers2.set("content-type", contentType);
-        headers2.set("etag", eTag);
-
-        Http2HeadersFrame headersFrame2;
-
-        Http2DataFrame dataFrame2;
-
-        switch (statusCode) {
-
-          case 200:
-
-            headersFrame2 = new DefaultHttp2HeadersFrame(headers2);
-
-            dataFrame2 = new DefaultHttp2DataFrame(content, true);
-
-            ctx.write(headersFrame2);
-            ctx.write(dataFrame2);
-            ctx.flush();
-
-            break;
-
-          case 304:
-
-            headersFrame2 = new DefaultHttp2HeadersFrame(headers2, true);
-
-            ctx.write(headersFrame2);
-            ctx.flush();
-
-            break;
-
-        }
-
-        logger.info("{} {} {} {}", headers.get("x-forwarded-for"), headers.method(), headers.path(), statusCode);
-
-      } else {
-
-        throw new Exception("501");
-
-      }
+      return;
 
     }
+
+    Http2HeadersFrame requestHeadersFrame = (Http2HeadersFrame) msg;
+
+    Http2Headers requestHeaders = requestHeadersFrame.headers();
+
+    CharSequence method = requestHeaders.method();
+
+    if (method == null || method.length() == 0) {
+
+      handleHttpError(ctx, 400);
+
+      return;
+
+    }
+
+    if (! AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
+
+      handleHttpError(ctx, 501);
+
+      return;
+
+    }
+
+    CharSequence ifNoneMatch = requestHeaders.get(HttpHeaderNames.IF_NONE_MATCH);
+
+    int statusCode = (ifNoneMatch != null && AsciiString.containsIgnoreCase(ifNoneMatch, eTag)) ? 304 : 200;
+
+    AsciiString statusCode2 = HttpResponseStatus.valueOf(statusCode).codeAsText();
+
+    Http2Headers responseHeaders = new DefaultHttp2Headers().status(statusCode2);
+    responseHeaders.set(HttpHeaderNames.CONTENT_TYPE, contentType);
+    responseHeaders.set(HttpHeaderNames.ETAG, eTag);
+
+    Http2HeadersFrame responseHeadersFrame;
+
+    Http2DataFrame responseDataFrame;
+
+    switch (statusCode) {
+
+      case 200:
+
+        responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
+
+        ByteBuf content2 = Unpooled.wrappedBuffer(content);
+
+        responseDataFrame = new DefaultHttp2DataFrame(content2, true);
+
+        ctx.write(responseHeadersFrame);
+        ctx.write(responseDataFrame);
+
+        break;
+
+      case 304:
+
+        responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+
+        ctx.write(responseHeadersFrame);
+
+        break;
+
+    }
+
+    ctx.fireChannelRead(msg);
+
+  }
+
+  @Override
+  public void channelReadComplete(ChannelHandlerContext ctx) {
+
+    ctx.flush();
+
+    ctx.fireChannelReadComplete();
+
+  }
+
+  @Override
+  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+
+    ctx.close();
+
+    ctx.fireExceptionCaught(cause);
+
+  }
+
+  public void handleHttpError(ChannelHandlerContext ctx, int statusCode) {
+
+    AsciiString statusCode2 = HttpResponseStatus.valueOf(statusCode).codeAsText();
+
+    Http2Headers responseHeaders = new DefaultHttp2Headers().status(statusCode2);
+
+    Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+
+    ctx.write(responseHeadersFrame);
 
   }
 

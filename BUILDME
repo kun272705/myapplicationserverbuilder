@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-if [[ "${MODE:-development}" != production ]]; then
+if [[ "${MODE:-}" != production ]]; then
 
 	MODE=development
 
@@ -14,7 +14,7 @@ rm -r -f dst/cfg/
 
 mkdir -p dst/cfg/
 
-cp "src/logback.${MODE}.xml" dst/cfg/logback.xml
+cp "cfg/logback.${MODE}.xml" dst/cfg/logback.xml
 
 name=myapplicationserver
 

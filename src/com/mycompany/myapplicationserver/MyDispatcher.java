@@ -1,18 +1,22 @@
 package com.mycompany.myapplicationserver;
 
-import java.net.URLDecoder;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.netty.channel.ChannelHandler;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelHandler.Sharable;
+import io.netty.channel.ChannelInboundHandlerAdapter;
+import io.netty.handler.codec.http.HttpResponseStatus;
+import io.netty.handler.codec.http.QueryStringDecoder;
 import io.netty.handler.codec.http2.Http2Headers;
 import io.netty.handler.codec.http2.Http2HeadersFrame;
+import io.netty.handler.codec.http2.DefaultHttp2Headers;
+import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
+import io.netty.util.AsciiString;
 
 @Sharable
-public class MyDispatcher extends MyErrorHandler {
+public class MyDispatcher extends ChannelInboundHandlerAdapter {
 
   private Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
 
@@ -25,53 +29,85 @@ public class MyDispatcher extends MyErrorHandler {
   }
 
   @Override
-  public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
+  public void channelRead(ChannelHandlerContext ctx, Object msg) {
 
-    if (msg instanceof Http2HeadersFrame) {
+    if (! (msg instanceof Http2HeadersFrame)) {
 
-      Http2HeadersFrame headersFrame = (Http2HeadersFrame) msg;
+      ctx.fireChannelRead(msg);
 
-      Http2Headers headers = headersFrame.headers();
-
-      CharSequence path = headers.path();
-
-      String path2 = null;
-
-      if (path != null && path.length() > 0 && path.charAt(0) == '/') {
-
-        try {
-
-          path2 = URLDecoder.decode(path.toString(), "UTF-8");
-
-        } catch (Exception _) {
-
-        }
-
-      }
-
-      if (path2 != null) {
-
-        ChannelHandler handler = router.route(path2);
-
-        if (handler != null) {
-
-          ctx.pipeline().addLast("handler", handler);
-
-        } else {
-
-          throw new Exception("404");
-
-        }
-
-      } else {
-
-        throw new Exception("400");
-
-      }
+      return;
 
     }
 
+    Http2HeadersFrame requestHeadersFrame = (Http2HeadersFrame) msg;
+
+    Http2Headers requestHeaders = requestHeadersFrame.headers();
+
+    CharSequence path = requestHeaders.path();
+
+    if (path == null || path.length() == 0) {
+
+      handleHttpError(ctx, 400);
+
+      return;
+
+    }
+
+    if(path.charAt(0) != '/') {
+
+      handleHttpError(ctx, 403);
+
+      return;
+
+    }
+
+    String path2 = path.toString();
+
+    String path3 = QueryStringDecoder.decodeComponent(path2);
+
+    ChannelHandler handler = router.route(path3);
+
+    if (handler == null) {
+
+      handleHttpError(ctx, 404);
+
+      return;
+
+    }
+
+    ctx.pipeline().addLast(handler);
+
     ctx.fireChannelRead(msg);
+
+  }
+
+  @Override
+  public void channelReadComplete(ChannelHandlerContext ctx) {
+
+    ctx.flush();
+
+    ctx.fireChannelReadComplete();
+
+  }
+
+  @Override
+  public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
+
+    ctx.close();
+
+    ctx.fireExceptionCaught(cause);
+
+  }
+
+  public void handleHttpError(ChannelHandlerContext ctx, int statusCode) {
+
+    AsciiString statusCode2 = HttpResponseStatus.valueOf(statusCode).codeAsText();
+
+    Http2Headers responseHeaders = new DefaultHttp2Headers().status(statusCode2);
+
+    Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+
+    ctx.write(responseHeadersFrame);
 
   }
 

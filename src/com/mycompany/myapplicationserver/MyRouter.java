@@ -98,9 +98,9 @@ public class MyRouter {
 
     Path path3 = path2.normalize();
 
-    ChannelHandler handler = null;
+    ChannelHandler handler;
 
-    boolean _isFound = false;
+    boolean _isFound;
 
     if (path.endsWith("/")) {
 
