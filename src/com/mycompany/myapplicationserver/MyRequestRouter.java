@@ -15,9 +15,9 @@ import org.slf4j.LoggerFactory;
 
 import io.netty.channel.ChannelHandler;
 
-public class MyRouter {
+public class MyRequestRouter {
 
-  private Logger logger = LoggerFactory.getLogger(MyRouter.class);
+  private Logger logger = LoggerFactory.getLogger(MyRequestRouter.class);
 
   private HashMap<Path, ChannelHandler> routerTable;
 

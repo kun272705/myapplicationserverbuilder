@@ -16,15 +16,15 @@ import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
 import io.netty.util.AsciiString;
 
 @Sharable
-public class MyDispatcher extends ChannelInboundHandlerAdapter {
+public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
 
-  private Logger logger = LoggerFactory.getLogger(MyDispatcher.class);
+  private Logger logger = LoggerFactory.getLogger(MyRequestDispatcher.class);
 
-  private MyRouter router;
+  private MyRequestRouter requestRouter;
 
-  public MyDispatcher(MyRouter router) {
+  public MyRequestDispatcher(MyRequestRouter requestRouter) {
 
-    this.router = router;
+    this.requestRouter = requestRouter;
 
   }
 
@@ -65,7 +65,7 @@ public class MyDispatcher extends ChannelInboundHandlerAdapter {
 
     String path3 = QueryStringDecoder.decodeComponent(path2);
 
-    ChannelHandler handler = router.route(path3);
+    ChannelHandler handler = requestRouter.route(path3);
 
     if (handler == null) {
 
