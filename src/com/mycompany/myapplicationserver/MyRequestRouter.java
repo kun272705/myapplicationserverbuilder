@@ -21,7 +21,7 @@ public class MyRequestRouter {
 
   private HashMap<Path, ChannelHandler> routerTable;
 
-  public void buildRouterTable(Path pubDir) {
+  public void buildRouterTable(Path appDir) {
 
     routerTable = new HashMap<Path, ChannelHandler>();
 
@@ -30,7 +30,7 @@ public class MyRequestRouter {
       @Override
       public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
 
-        Path path2 = pubDir.relativize(path);
+        Path path2 = appDir.relativize(path);
         Path path3 = Path.of("/").resolve(path2);
 
         try {
@@ -55,13 +55,13 @@ public class MyRequestRouter {
 
     try {
 
-      Files.walkFileTree(pubDir, fileVisitor);
+      Files.walkFileTree(appDir, fileVisitor);
 
-      logger.info("Walked the tree {}", pubDir);
+      logger.info("Walked the tree {}", appDir);
 
     } catch (Exception e) {
 
-      logger.warn("Unable to walk the tree {}", pubDir, e);
+      logger.warn("Unable to walk the tree {}", appDir, e);
 
     }
 
