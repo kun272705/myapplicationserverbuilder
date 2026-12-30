@@ -53,7 +53,7 @@ public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
 
     }
 
-    if(path.charAt(0) != '/') {
+    if (path.charAt(0) != '/') {
 
       handleHttpError(ctx, 403);
 
