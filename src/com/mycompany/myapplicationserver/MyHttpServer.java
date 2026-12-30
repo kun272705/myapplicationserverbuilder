@@ -25,13 +25,13 @@ public class MyHttpServer {
 
     Logger logger = LoggerFactory.getLogger(MyHttpServer.class);
 
-    Path pubDir = Path.of(args[0]);
+    Path appDir = Path.of(args[0]);
 
     String inetAddr = args[1];
     int inetPort = Integer.parseInt(args[2]);
 
     MyRequestRouter requestRouter = new MyRequestRouter();
-    requestRouter.buildRouterTable(pubDir);
+    requestRouter.buildRouterTable(appDir);
 
     ChannelHandler requestDispatcher = new MyRequestDispatcher(requestRouter);
 
