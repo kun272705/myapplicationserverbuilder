@@ -31,7 +31,6 @@ public class MyRequestRouter {
       public FileVisitResult visitFile(Path path, BasicFileAttributes attrs) {
 
         Path path2 = pubDir.relativize(path);
-
         Path path3 = Path.of("/").resolve(path2);
 
         try {
@@ -95,7 +94,6 @@ public class MyRequestRouter {
   public ChannelHandler route(String path) {
 
     Path path2 = Path.of(path);
-
     Path path3 = path2.normalize();
 
     ChannelHandler handler;

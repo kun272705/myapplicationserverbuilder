@@ -62,7 +62,6 @@ public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
     }
 
     String path2 = path.toString();
-
     String path3 = QueryStringDecoder.decodeComponent(path2);
 
     ChannelHandler handler = requestRouter.route(path3);
