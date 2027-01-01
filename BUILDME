@@ -26,6 +26,7 @@ rm -f "dst/lib/${name}-"*.jar
 javac "src/com/mycompany/${name}/"*.java -cp "dst/lib/*" -d dst/lib/ -Xlint:all
 
 version=$(grep -e "<version>.*</version>" -m 1 -o pom.xml | sed -e "s/<version>//" -e "s/<\/version>//")
+
 jar cf "dst/lib/${name}-${version}.jar" -C dst/lib/ com/
 
 rm -r dst/lib/com/
