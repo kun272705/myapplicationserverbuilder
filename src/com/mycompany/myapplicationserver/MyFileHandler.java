@@ -98,26 +98,16 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
     responseHeaders.set(HttpHeaderNames.CONTENT_TYPE, contentType);
     responseHeaders.set(HttpHeaderNames.ETAG, eTag);
 
-    if (statusCode == 200) {
+    if (statusCode == 200 && AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
 
-      if (AsciiString.contentEquals(method, HttpMethod.HEAD.asciiName())) {
+      Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
 
-        Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+      ByteBuf content2 = Unpooled.wrappedBuffer(content);
 
-        ctx.write(responseHeadersFrame);
+      Http2DataFrame responseDataFrame = new DefaultHttp2DataFrame(content2, true);
 
-      } else {
-
-        Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
-
-        ByteBuf content2 = Unpooled.wrappedBuffer(content);
-
-        Http2DataFrame responseDataFrame = new DefaultHttp2DataFrame(content2, true);
-
-        ctx.write(responseHeadersFrame);
-        ctx.write(responseDataFrame);
-
-      }
+      ctx.write(responseHeadersFrame);
+      ctx.write(responseDataFrame);
 
     } else {
 
