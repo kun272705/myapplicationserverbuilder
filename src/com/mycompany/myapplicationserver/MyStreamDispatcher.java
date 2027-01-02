@@ -16,15 +16,15 @@ import io.netty.handler.codec.http2.DefaultHttp2HeadersFrame;
 import io.netty.util.AsciiString;
 
 @Sharable
-public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
+public class MyStreamDispatcher extends ChannelInboundHandlerAdapter {
 
-  private Logger logger = LoggerFactory.getLogger(MyRequestDispatcher.class);
+  private Logger logger = LoggerFactory.getLogger(MyStreamDispatcher.class);
 
-  private MyRequestRouter requestRouter;
+  private MyPathRouter pathRouter;
 
-  public MyRequestDispatcher(MyRequestRouter requestRouter) {
+  public MyStreamDispatcher(MyPathRouter pathRouter) {
 
-    this.requestRouter = requestRouter;
+    this.pathRouter = pathRouter;
 
   }
 
@@ -62,11 +62,12 @@ public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
     }
 
     String path2 = path.toString();
-    String path3 = QueryStringDecoder.decodeComponent(path2);
+    QueryStringDecoder path3 = QueryStringDecoder.builder().build(path2);
+    String path4 = path3.path();
 
-    ChannelHandler handler = requestRouter.route(path3);
+    ChannelHandler channelHandler = pathRouter.route(path4);
 
-    if (handler == null) {
+    if (channelHandler == null) {
 
       handleHttpError(ctx, 404);
 
@@ -74,7 +75,7 @@ public class MyRequestDispatcher extends ChannelInboundHandlerAdapter {
 
     }
 
-    ctx.pipeline().addLast(handler);
+    ctx.pipeline().addLast(channelHandler);
 
     ctx.fireChannelRead(msg);
 
