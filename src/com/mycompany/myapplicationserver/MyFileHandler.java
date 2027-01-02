@@ -99,7 +99,13 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
     responseHeaders.set(HttpHeaderNames.CONTENT_TYPE, contentType);
     responseHeaders.set(HttpHeaderNames.ETAG, eTag);
 
-    if (! isFresh && AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
+    if (AsciiString.contentEquals(method, HttpMethod.HEAD.asciiName()) || isFresh) {
+
+      Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+
+      ctx.write(responseHeadersFrame);
+
+    } else {
 
       Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
 
@@ -109,12 +115,6 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
       ctx.write(responseHeadersFrame);
       ctx.write(responseDataFrame);
-
-    } else {
-
-      Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
-
-      ctx.write(responseHeadersFrame);
 
     }
 
