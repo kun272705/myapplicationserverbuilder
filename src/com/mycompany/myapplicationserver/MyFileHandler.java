@@ -90,7 +90,7 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
     CharSequence ifNoneMatch = requestHeaders.get(HttpHeaderNames.IF_NONE_MATCH);
 
-    boolean isFresh = ifNoneMatch != null && AsciiString.containsIgnoreCase(ifNoneMatch, eTag);
+    boolean isFresh = ifNoneMatch != null && AsciiString.contains(ifNoneMatch, eTag);
 
     int statusCode = isFresh ? 304 : 200;
     AsciiString statusCode2 = HttpResponseStatus.valueOf(statusCode).codeAsText();
