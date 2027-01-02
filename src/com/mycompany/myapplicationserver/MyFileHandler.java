@@ -75,7 +75,12 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
     }
 
-    if (! AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
+    if (
+      AsciiString.contentEquals(method, HttpMethod.HEAD.asciiName()) ||
+      AsciiString.contentEquals(method, HttpMethod.GET.asciiName())
+    ) {
+
+    } else {
 
       handleHttpError(ctx, 501);
 
@@ -93,32 +98,32 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
     responseHeaders.set(HttpHeaderNames.CONTENT_TYPE, contentType);
     responseHeaders.set(HttpHeaderNames.ETAG, eTag);
 
-    Http2HeadersFrame responseHeadersFrame;
+    if (statusCode == 200) {
 
-    Http2DataFrame responseDataFrame;
+      if (AsciiString.contentEquals(method, HttpMethod.HEAD.asciiName())) {
 
-    switch (statusCode) {
+        Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
 
-      case 200:
+        ctx.write(responseHeadersFrame);
 
-        responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
+      } else {
+
+        Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
 
         ByteBuf content2 = Unpooled.wrappedBuffer(content);
 
-        responseDataFrame = new DefaultHttp2DataFrame(content2, true);
+        Http2DataFrame responseDataFrame = new DefaultHttp2DataFrame(content2, true);
 
         ctx.write(responseHeadersFrame);
         ctx.write(responseDataFrame);
 
-        break;
+      }
 
-      case 304:
+    } else {
 
-        responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
+      Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders, true);
 
-        ctx.write(responseHeadersFrame);
-
-        break;
+      ctx.write(responseHeadersFrame);
 
     }
 
