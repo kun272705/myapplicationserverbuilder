@@ -90,15 +90,16 @@ public class MyFileHandler extends ChannelInboundHandlerAdapter {
 
     CharSequence ifNoneMatch = requestHeaders.get(HttpHeaderNames.IF_NONE_MATCH);
 
-    int statusCode = (ifNoneMatch != null && AsciiString.containsIgnoreCase(ifNoneMatch, eTag)) ? 304 : 200;
+    boolean isFresh = ifNoneMatch != null && AsciiString.containsIgnoreCase(ifNoneMatch, eTag);
 
+    int statusCode = isFresh ? 304 : 200;
     AsciiString statusCode2 = HttpResponseStatus.valueOf(statusCode).codeAsText();
 
     Http2Headers responseHeaders = new DefaultHttp2Headers().status(statusCode2);
     responseHeaders.set(HttpHeaderNames.CONTENT_TYPE, contentType);
     responseHeaders.set(HttpHeaderNames.ETAG, eTag);
 
-    if (statusCode == 200 && AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
+    if (! isFresh && AsciiString.contentEquals(method, HttpMethod.GET.asciiName())) {
 
       Http2HeadersFrame responseHeadersFrame = new DefaultHttp2HeadersFrame(responseHeaders);
 
